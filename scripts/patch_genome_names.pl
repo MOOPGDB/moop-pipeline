@@ -79,15 +79,19 @@ sub main {
 
         my @updates;
         for my $genome (@$genomes) {
-            my ($id, $acc, $old) = @$genome;
-            my $info = $want->{$acc};
+            my ($id, $acc_db, $old_db) = @$genome;
+            ## NULL columns come back undef (2026-11-30): shown as (NULL), never compared with
+            ## eq -- a NULL name always counts as a change, even when the new name is empty.
+            my $acc = $acc_db // '(NULL)';
+            my $old = $old_db // '(NULL)';
+            my $info = defined $acc_db ? $want->{$acc_db} : undef;
             if (!$info) {
                 push @rows, [$org, $acc, $old, '?', 'no assembly in GENOMES for this accession'];
                 $count{unmatched}++;
             } elsif ($info->{error}) {
                 push @rows, [$org, $acc, $old, '?', $info->{error}];
                 $count{conflict}++;
-            } elsif ($info->{name} eq $old) {
+            } elsif (defined $old_db and $info->{name} eq $old_db) {
                 push @rows, [$org, $acc, $old, $old, 'same'];
                 $count{same}++;
             } else {

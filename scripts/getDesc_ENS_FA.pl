@@ -14,11 +14,16 @@ while(my $line = <FA>){
   my $header = $1;
   my $id=$header;
   my $desc = 'none';
-  if($header =~ /sp\|/){ #uniport
-    ($id,$desc) = $line =~ /sp\|(\w+)\|\S+ (.+)/;
-  } elsif ($line =~ /^>E.+description/){
-    $id = $header;
-    ($desc) = $line =~ /.+description:(.+)/;
+  ## 2026-11-30: UniProt now takes tr| as well as sp|, and a header that does not fit keeps
+  ## its own id and 'none' (it used to print an empty id). Ensembl takes description: from
+  ## ANY header -- it used to need an id starting with E, so every C. elegans (Y110A7A.10.1),
+  ## Drosophila (FBpp...), Arabidopsis (AT5G...) and yeast (YPL071C) protein got 'none'.
+  if ($header =~ /^(?:sp|tr)\|/) { # UniProt
+    if ($line =~ /^>(?:sp|tr)\|(\w+)\|\S+\s+(.+)/) {
+      ($id, $desc) = ($1, $2);
+    }
+  } elsif ($line =~ /\sdescription:(.+)/) { # Ensembl
+    $desc = $1;
   }
   my $gene = '';
   if ($line =~ /gene:(\S+)/){
