@@ -184,6 +184,7 @@ my %assigned_id;
 sub claim_id {
     my ($claim, $header, $file) = @_;
     if (exists $assigned_id{$claim}) {
+        unlink "$file.tmp";    # no half-written .tmp left behind; $file itself is untouched
         die "ERROR: two records would be written as '$claim' in $file\n"
           . "  first : $assigned_id{$claim}\n"
           . "  second: $header\n"
@@ -292,23 +293,29 @@ while (my $line = <$in>) {
     print $out ($rest eq '' ? ">$new_id\n" : ">$new_id $rest\n") unless $dry_run;
 }
 close $in;
-
 unless ($dry_run) {
-    close $out;
-    rename "$fasta_file.tmp", $fasta_file or die "Cannot rename: $!\n";
+    close $out or die "Cannot write $fasta_file.tmp: $!\n";
 }
 
 # ── Report, and FAIL if the join did not fully succeed ───────────────────────
+# Decide BEFORE replacing the file (2026-11-30). It used to rename the .tmp over
+# $fasta_file first and only then exit 1, which left a half-renamed cds.nt.fa
+# behind for the next run to find. A failed run now leaves $fasta_file as it was.
 printf STDERR "%s: %d record(s): %d renamed, %d already correct, %d UNMATCHED\n",
     ($dry_run ? "DRY RUN $fasta_file" : $fasta_file),
     $records, $renamed, $already, $unmatched;
 
 if ($unmatched) {
+    unlink "$fasta_file.tmp" unless $dry_run;
     print STDERR "ERROR: $unmatched of $records CDS record(s) could not be matched to a\n"
-               . "       GFF CDS ID and kept their original header. Those sequences will be\n"
-               . "       UNREACHABLE from MOOP, because feature_uniquename will not match.\n"
+               . "       GFF CDS ID. Those sequences would be UNREACHABLE from MOOP, because\n"
+               . "       feature_uniquename would not match. $fasta_file was NOT changed.\n"
                . "       Examples: " . join(', ', @unmatched_examples) . "\n";
     exit 1;
+}
+
+unless ($dry_run) {
+    rename "$fasta_file.tmp", $fasta_file or die "Cannot rename: $!\n";
 }
 
 print STDERR "OK: every CDS record now matches a GFF CDS ID.\n";

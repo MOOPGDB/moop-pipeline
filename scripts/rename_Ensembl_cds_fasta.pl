@@ -24,22 +24,40 @@ while (<$prot>) {
 }
 close $prot;
 
+# Every CDS record must find its protein (2026-11-30). This used to warn and keep the
+# original header, so an unmatched record loaded with an ID MOOP never looks up -- its
+# CDS sequence silently unreachable. Now it fails like rename_RefSeq_cds_fasta.pl does,
+# and leaves $cds_file unchanged.
+my ($records, $renamed, $unmatched) = (0, 0, 0);
+my @unmatched_examples;
 open my $in,  '<', $cds_file       or die "Cannot open $cds_file: $!\n";
 open my $out, '>', "$cds_file.tmp" or die "Cannot write $cds_file.tmp: $!\n";
-while (<$in>) {
-    if (/^>(\S+)(.*)/) {
+while (my $line = <$in>) {
+    if ($line =~ /^>(\S+)(.*)/) {
         my ($tx_id, $rest) = ($1, $2);
+        $records++;
         my $cds_id = $tx2cds{$tx_id} // $bare_tx2cds{$tx_id};
         if (defined $cds_id) {
+            $renamed++;
             print $out ">$cds_id $tx_id$rest\n";
         } else {
-            warn "WARNING: no protein for transcript $tx_id, keeping original header\n";
-            print $out $_;
+            $unmatched++;
+            push @unmatched_examples, $tx_id if @unmatched_examples < 5;
+            print $out $line;
         }
     } else {
-        print $out $_;
+        print $out $line;
     }
 }
 close $in;
-close $out;
+close $out or die "Cannot write $cds_file.tmp: $!\n";
+
+printf STDERR "%s: %d record(s): %d renamed, %d UNMATCHED\n", $cds_file, $records, $renamed, $unmatched;
+if ($unmatched) {
+    unlink "$cds_file.tmp";
+    die "ERROR: $unmatched of $records CDS record(s) have no protein in $prot_file (matched on\n"
+      . "       transcript:<id>, with or without version). Those sequences would be UNREACHABLE\n"
+      . "       from MOOP. $cds_file was NOT changed.\n"
+      . "       Examples: " . join(', ', @unmatched_examples) . "\n";
+}
 rename "$cds_file.tmp", $cds_file or die "Cannot rename: $!\n";

@@ -1303,10 +1303,15 @@ if $HAS_GFF; then
       || { echo "ERROR: strip_id_prefix.pl (moop-lift-prefix) failed for $THIS_ORG [$ASSEMBLY/$GENE_SET]"; exit 1; }
   fi
 
+  ## Exit status checked (2026-11-30): this file has no set -e, and both renames exit
+  ## non-zero when a CDS record cannot be matched -- which used to be ignored, so the
+  ## gene set loaded with unreachable CDS sequences.
   if [[ "$GFF_SOURCE" == "refseq" ]]; then
-    perl "$SCRIPTS/rename_RefSeq_cds_fasta.pl" genes.gff cds.nt.fa
+    perl "$SCRIPTS/rename_RefSeq_cds_fasta.pl" genes.gff cds.nt.fa \
+      || { echo "ERROR: rename_RefSeq_cds_fasta.pl failed for $THIS_ORG [$ASSEMBLY/$GENE_SET]"; exit 1; }
   elif [[ "$GFF_SOURCE" == "ensembl" ]]; then
-    perl "$SCRIPTS/rename_Ensembl_cds_fasta.pl" protein.aa.fa cds.nt.fa
+    perl "$SCRIPTS/rename_Ensembl_cds_fasta.pl" protein.aa.fa cds.nt.fa \
+      || { echo "ERROR: rename_Ensembl_cds_fasta.pl failed for $THIS_ORG [$ASSEMBLY/$GENE_SET]"; exit 1; }
   fi
 
   if [ -L protein.aa.fa ]; then
@@ -1317,8 +1322,14 @@ if $HAS_GFF; then
     || { rm -f protein.aa.fa.tmp; echo "ERROR: failed to clean protein.aa.fa"; exit 1; }
 
   if [[ "$GFF_SOURCE" == "other" || "$GFF_SOURCE" == "lift" ]]; then
-    [ -s cds.nt.fa ]     && perl "$SCRIPTS/rename_generic_fasta.pl" cds.nt.fa     :cds genes.gff
-    [ -s protein.aa.fa ] && perl "$SCRIPTS/rename_generic_fasta.pl" protein.aa.fa :pep genes.gff cds.nt.fa
+    if [ -s cds.nt.fa ]; then
+      perl "$SCRIPTS/rename_generic_fasta.pl" cds.nt.fa :cds genes.gff \
+        || { echo "ERROR: rename_generic_fasta.pl failed on cds.nt.fa for $THIS_ORG [$ASSEMBLY/$GENE_SET]"; exit 1; }
+    fi
+    if [ -s protein.aa.fa ]; then
+      perl "$SCRIPTS/rename_generic_fasta.pl" protein.aa.fa :pep genes.gff cds.nt.fa \
+        || { echo "ERROR: rename_generic_fasta.pl failed on protein.aa.fa for $THIS_ORG [$ASSEMBLY/$GENE_SET]"; exit 1; }
+    fi
   fi
 
   if [ -s "genes.gff" ]; then
