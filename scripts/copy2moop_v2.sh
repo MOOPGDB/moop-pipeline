@@ -314,9 +314,11 @@ copy_expression() {
       FAILED=1
       continue
     fi
-    RSYNC_EXTRA+=(--delete)
+    ## review.tsv is the drafter's list for a person to read, not part of the bundle
+    local saved_extra=(${RSYNC_EXTRA[@]+"${RSYNC_EXTRA[@]}"})
+    RSYNC_EXTRA+=(--delete --exclude=review.tsv)
     send "$remote_geneset/expression/$exp" "$dir/"
-    unset 'RSYNC_EXTRA[${#RSYNC_EXTRA[@]}-1]'
+    RSYNC_EXTRA=(${saved_extra[@]+"${saved_extra[@]}"})
     n_sent=$(( n_sent + 1 ))
   done
   [ "$n_sent" -gt 0 ] && log "      expression: $n_sent bundle(s) checked/sent (check on the site: php scripts/check_expression.php <organism>)"
