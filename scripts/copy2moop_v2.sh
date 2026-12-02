@@ -290,7 +290,7 @@ db_is_complete() {
 ## whole expression/ folder with --delete: bundles made by hand on the site (Nvec Dunn/Lotan/Technau, Smed
 ## Davies, 2026-10/11) have no copy here and would be deleted. A bundle is sent only when complete:
 ## experiment.json, samples.tsv and tpm.tsv (counts.tsv is absent only for published-values bundles).
-## expression_work/ (featureCounts output) is beside expression/, so it is never sent.
+## featureCounts output stays in the expression working folder (COUNTS_WORK), so only bundles are here.
 copy_expression() {
   local geneset_data=$1 remote_geneset=$2 label=$3 dir exp f missing n_sent=0
   shopt -s nullglob
