@@ -292,7 +292,9 @@ db_is_complete() {
 ## experiment.json, samples.tsv and tpm.tsv (counts.tsv is absent only for published-values bundles).
 ## featureCounts output stays in the expression working folder (COUNTS_WORK), so only bundles are here.
 copy_expression() {
-  local geneset_data=$1 remote_geneset=$2 label=$3 dir exp f missing n_sent=0
+  local geneset_data=$1 remote_geneset=$2 label=$3 dir exp f missing n_sent=0 n_refused=0 check_out
+  ## every bundle is checked before it is sent (the site's own rules; notes/EXPRESSION_CHECKER_FROM_WEB_2026-12-02.md)
+  local checker=$REPO/../expression/check_expression_bundle.pl
   shopt -s nullglob
   local dirs=("$geneset_data"/expression/*/)
   shopt -u nullglob
@@ -308,6 +310,18 @@ copy_expression() {
       log "      expression $exp — not sent: no ${missing[*]} yet (draft only? run make_bundle.sh)"
       continue
     fi
+    if [ ! -f "$checker" ]; then
+      log "      expression $exp — NOT SENT: no checker at $checker (git sparse-checkout add config/expression)"
+      n_refused=$(( n_refused + 1 ))
+      continue
+    fi
+    if ! check_out=$(perl "$checker" "$dir" 2>&1); then
+      log "      expression $exp — NOT SENT: the bundle checker found errors (the site would hide it or break gene pages):"
+      while IFS= read -r line; do log "        $line"; done < <(printf '%s\n' "$check_out" | grep -E '^  ERROR')
+      n_refused=$(( n_refused + 1 ))
+      continue
+    fi
+    while IFS= read -r line; do log "      expression $exp:$line"; done < <(printf '%s\n' "$check_out" | grep -E '^  WARNING' | sed 's/^  / /')
     if ! retry "ssh mkdir $remote_geneset/expression/$exp" \
          "${SSH[@]}" "$REMOTE" "mkdir -p '$remote_geneset/expression/$exp'"; then
       log "FAIL  $label — cannot create $remote_geneset/expression/$exp on $REMOTE"
@@ -321,7 +335,8 @@ copy_expression() {
     RSYNC_EXTRA=(${saved_extra[@]+"${saved_extra[@]}"})
     n_sent=$(( n_sent + 1 ))
   done
-  [ "$n_sent" -gt 0 ] && log "      expression: $n_sent bundle(s) checked/sent (check on the site: php scripts/check_expression.php <organism>)"
+  [ "$n_sent" -gt 0 ] && log "      expression: $n_sent bundle(s) checked and sent (config/expression/check_expression_bundle.pl)"
+  [ "$n_refused" -gt 0 ] && log "      expression: $n_refused bundle(s) NOT sent -- fix and rerun"
   return 0
 }
 
