@@ -9,7 +9,8 @@
 ##
 ## Besides each gene set's files, an organism's crosswalk.sqlite (RosettaStone puts it in
 ## data/<Organism>/) goes with it, and data/.clades/<clade>/homologs.sqlite (build_clade_homologs.py)
-## goes to organisms/.clades/<clade>/. The KEGG reference snapshot (fetch_kegg_reference.sh,
+## goes to organisms/.clades/<clade>/. A gene set's expression bundles (<gene_set>/expression/<experiment>/,
+## config/expression/make_bundle.sh) go with it, one experiment folder at a time. The KEGG reference snapshot (fetch_kegg_reference.sh,
 ## $REFERENCE_DATA/kegg/current/) goes to organisms/.kegg/: the site reads each pathway's full KO list
 ## (coverage "38 of 120 KOs"), pathway names and classes, and the snapshot date from it.
 ##
@@ -283,6 +284,45 @@ db_is_complete() {
   [ "$n" = "2" ]
 }
 
+## Expression bundles (config/expression/make_bundle.sh; notes/EXPRESSION_BUNDLE_SPEC.md):
+## <gene_set>/expression/<experiment>/ -> the same place on the site, ONE EXPERIMENT AT A TIME, each with
+## rsync --delete inside its own folder so a file dropped from a bundle goes from the site too. Never the
+## whole expression/ folder with --delete: bundles made by hand on the site (Nvec Dunn/Lotan/Technau, Smed
+## Davies, 2026-10/11) have no copy here and would be deleted. A bundle is sent only when complete:
+## experiment.json, samples.tsv and tpm.tsv (counts.tsv is absent only for published-values bundles).
+## expression_work/ (featureCounts output) is beside expression/, so it is never sent.
+copy_expression() {
+  local geneset_data=$1 remote_geneset=$2 label=$3 dir exp f missing n_sent=0
+  shopt -s nullglob
+  local dirs=("$geneset_data"/expression/*/)
+  shopt -u nullglob
+  [ "${#dirs[@]}" -gt 0 ] || return 0
+  for dir in "${dirs[@]}"; do
+    dir=${dir%/}
+    exp=$(basename "$dir")
+    missing=()
+    for f in experiment.json samples.tsv tpm.tsv; do
+      [ -s "$dir/$f" ] || missing+=("$f")
+    done
+    if [ "${#missing[@]}" -gt 0 ]; then
+      log "      expression $exp — not sent: no ${missing[*]} yet (draft only? run make_bundle.sh)"
+      continue
+    fi
+    if ! retry "ssh mkdir $remote_geneset/expression/$exp" \
+         "${SSH[@]}" "$REMOTE" "mkdir -p '$remote_geneset/expression/$exp'"; then
+      log "FAIL  $label — cannot create $remote_geneset/expression/$exp on $REMOTE"
+      FAILED=1
+      continue
+    fi
+    RSYNC_EXTRA+=(--delete)
+    send "$remote_geneset/expression/$exp" "$dir/"
+    unset 'RSYNC_EXTRA[${#RSYNC_EXTRA[@]}-1]'
+    n_sent=$(( n_sent + 1 ))
+  done
+  [ "$n_sent" -gt 0 ] && log "      expression: $n_sent bundle(s) checked/sent (check on the site: php scripts/check_expression.php <organism>)"
+  return 0
+}
+
 ## Returns 0 published/current, 1 failed, 2 nothing publishable built locally,
 ## 3 not built yet (no annotation run or no OMA run).
 copy_one_geneset() {
@@ -421,6 +461,8 @@ copy_one_geneset() {
     "${SSH[@]}" "$REMOTE" "rm -f '$REMOTE_GENESET_PATH/busco.json'" \
       || log "WARN  $THIS_ORG  [$ASSEMBLY/$GENE_SET] — could not remove a stale busco.json on $REMOTE"
   fi
+
+  copy_expression "$GENESET_DATA" "$REMOTE_GENESET_PATH" "$THIS_ORG  [$ASSEMBLY/$GENE_SET]"
 
   verify_remote "$ORG_DATA/organism.sqlite" "$REMOTE_ORG_PATH/organism.sqlite"
 
