@@ -294,7 +294,8 @@ db_is_complete() {
 copy_expression() {
   local geneset_data=$1 remote_geneset=$2 label=$3 dir exp f missing n_sent=0 n_refused=0 check_out
   ## every bundle is checked before it is sent (the site's own rules; notes/EXPRESSION_CHECKER_FROM_WEB_2026-12-02.md)
-  local checker=$REPO/../expression/check_expression_bundle.pl
+  local checker
+  checker=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/expression/check_expression_bundle.pl
   shopt -s nullglob
   local dirs=("$geneset_data"/expression/*/)
   shopt -u nullglob
