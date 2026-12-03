@@ -78,6 +78,9 @@ done
 ## Now: an inherited REPO wins (the caller already knows, and passing it beats
 ## re-deriving it), and the fallback uses `cd`+`pwd`, which keeps the logical path
 ## rather than resolving the symlink out from under us.
+## The script's own folder, absolute, worked out now: later steps cd into gene-set folders, and a
+## relative "${BASH_SOURCE[0]}" (script called as ../../x/copy2moop_v2.sh) would then point elsewhere.
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 DATA=$REPO/data
 LOGFILE=$REPO/copy2moop_$(date +%Y%m%d).log
@@ -295,7 +298,7 @@ copy_expression() {
   local geneset_data=$1 remote_geneset=$2 label=$3 dir exp f missing n_sent=0 n_refused=0 check_out
   ## every bundle is checked before it is sent (the site's own rules; notes/EXPRESSION_CHECKER_FROM_WEB_2026-12-02.md)
   local checker
-  checker=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/expression/check_expression_bundle.pl
+  checker=$(cd "$SCRIPT_DIR/../.." && pwd)/expression/check_expression_bundle.pl
   shopt -s nullglob
   local dirs=("$geneset_data"/expression/*/)
   shopt -u nullglob
