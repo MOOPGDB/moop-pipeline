@@ -6,7 +6,7 @@
 ## died with "Invalid character (.) in sequence").
 ##
 ## Uses analysis_parsers/clean_protein_fasta.pl, same stop-codon handling
-## already used for OMA input (see /home/smr/sciproj/SBOMA/make_clean_splice):
+## used for OMA input (moop-oma make_oma_db_files.pl drops and trims the same way):
 ## sequences with an internal stop are dropped entirely, a single terminal
 ## stop is trimmed.
 ##

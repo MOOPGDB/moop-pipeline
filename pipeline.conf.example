@@ -27,6 +27,10 @@
 : "${CANONICAL_DB:=/path/to/db_canonical}"
 # Annotation runs folder picked by pick_annotations_run.sh
 : "${ANNOTATIONS_BASE:=/path/to/annotations}"
+# eggNOG GO reduction (process_one_geneset.sh) needs goatools from a conda environment:
+# conda's setup script and the environment name
+: "${CONDA_SH:=/path/to/miniconda3/etc/profile.d/conda.sh}"
+: "${GOATOOLS_ENV:=goatools}"
 # Slurm logs of the DIAMOND / InterProScan array jobs (relative = under the folder you submit from)
 : "${SLURM_LOG_DIR:=slurm_logs}"
 # InterProScan runs (run_interproscan_geneset.sbatch): the install to run (default INTERPROSCAN_DIR),

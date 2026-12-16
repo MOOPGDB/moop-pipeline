@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use moop-pipeline, please cite it using the metadata below."
+type: software
+title: "moop-pipeline: build and load MOOP organism databases"
+abstract: >-
+  Builds and loads MOOP organism databases (organism.sqlite and the files
+  beside it) from a genome datastore and its annotation runs, names the
+  genes, and ships each gene set to a MOOP site. Part of MOOP, the
+  Multi-Organism Omics Platform.
+authors:
+  - given-names: "Sofia M. C."
+    family-names: Robb
+    orcid: "https://orcid.org/0000-0002-3528-5267"
+    affiliation: "Stowers Institute for Medical Research"
+repository-code: "https://github.com/MOOPGDB/moop-pipeline"
+license: MIT
+keywords:
+  - genomics
+  - functional annotation
+  - gene naming
+  - SQLite
+  - MOOP

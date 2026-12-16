@@ -1,16 +1,17 @@
 #!/usr/bin/perl
 use strict;
 use warnings;
+use FindBin qw($RealBin);
 use Data::Dumper;
 
-#perl /path/to/eggnog.pl ../analysis/eggnog_mapper/*.emapper.annotations
+# perl parse_EggNOG_to_MOOP_TSV.pl <eggnog_mapper_results.tsv>   (run by process_one_geneset.sh)
 
 my $eggnog_tsv = shift;
 my %annot;
 my $GOTSV = 'go.tsv';
 if(!-e $GOTSV){
   `curl -OL http://purl.obolibrary.org/obo/go.obo`;
-  `perl  /home/smr/sciproj/SBOMA/mapGO/get_id_and_names.pl go.obo > $GOTSV`;
+  `perl "$RealBin/get_id_and_names.pl" go.obo > $GOTSV`;   # go.obo -> go.tsv (next to this script)
 }
 
 open GO, $GOTSV or die "cant open $GOTSV\n";

@@ -214,6 +214,13 @@ micromamba run -n moop-dbtools perl data_loaders/load_genes_sqlite.pl ...
 needs to decode percent-escapes in GFF attributes. It is easy to miss because the
 loaders themselves do not use it — only the parsers do.
 
+The eggNOG GO reduction (`analysis_parsers/reduce_eggnog_go.moop.py`) needs [goatools](https://github.com/tanghaibao/goatools)
+in a conda environment; `process_one_geneset.sh` activates it from `CONDA_SH` and `GOATOOLS_ENV` in `pipeline.conf`:
+
+```sh
+conda create -n goatools -c bioconda goatools
+```
+
 ## Load order
 
 Order matters — annotations attach to features by uniquename, and the FTS index is built

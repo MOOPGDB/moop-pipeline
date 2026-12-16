@@ -536,8 +536,13 @@ make_eggnog_moop() {
     || { echo "No EggNOG results at $EDIR — skipping"; return 0; }
   echo "perl $REPO/analysis_parsers/parse_EggNOG_to_MOOP_TSV.pl $RESULTS $VERSION"
   perl "$REPO/analysis_parsers/parse_EggNOG_to_MOOP_TSV.pl" "$RESULTS" "$VERSION"
-  source /home/smr/miniconda3/etc/profile.d/conda.sh
-  conda activate goatools
+  ## the GO reduction needs goatools, from a conda environment (CONDA_SH, GOATOOLS_ENV in pipeline.conf);
+  ## stop here rather than load an unreduced or missing EggNOG GO file
+  [ -r "${CONDA_SH:-}" ] || { echo "ERROR: CONDA_SH='${CONDA_SH:-}' is not readable: set it in pipeline.conf (conda's etc/profile.d/conda.sh)" >&2; exit 1; }
+  # shellcheck disable=SC1090
+  source "$CONDA_SH"
+  conda activate "${GOATOOLS_ENV:-goatools}" \
+    || { echo "ERROR: cannot activate conda environment '${GOATOOLS_ENV:-goatools}' (GOATOOLS_ENV in pipeline.conf)" >&2; exit 1; }
   python3 "$REPO/analysis_parsers/reduce_eggnog_go.moop.py" EggNOG2GO.eggnog.moop.tsv
 }
 ## gated on the REDUCED file, the one that is loaded: a scratch build (moop_process_genome_data_v2.sbatch)

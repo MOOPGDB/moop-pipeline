@@ -342,7 +342,7 @@ copy_expression() {
     RSYNC_EXTRA=(${saved_extra[@]+"${saved_extra[@]}"})
     n_sent=$(( n_sent + 1 ))
   done
-  [ "$n_sent" -gt 0 ] && log "      expression: $n_sent bundle(s) checked and sent (config/expression/check_expression_bundle.pl)"
+  [ "$n_sent" -gt 0 ] && log "      expression: $n_sent bundle(s) checked and sent (moop-expression check_expression_bundle.pl)"
   [ "$n_refused" -gt 0 ] && log "      expression: $n_refused bundle(s) NOT sent -- fix and rerun"
   return 0
 }

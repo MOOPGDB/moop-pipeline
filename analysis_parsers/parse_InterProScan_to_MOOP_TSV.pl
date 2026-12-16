@@ -1,11 +1,10 @@
 #!/usr/bin/perl
 use strict;
 use warnings;
+use FindBin qw($RealBin);
 use Data::Dumper;
 
-#perl /path/to/oma_ortho.pl /path/to/genomes/Aeorestes_cinereus/analysis/helixer/ortholog_table/orthologs.HUMAN.MYOLU.PTEVA.txt
-
-#perl /path/to/oma_ortho.pl /path/to/genomes/Anoura_caudifer/analysis/helixer/ortholog_table/orthologs.HUMAN.MYOLU.PTEVA.txt
+# perl parse_InterProScan_to_MOOP_TSV.pl <iprscan.tsv> <version>   (run by process_one_geneset.sh)
 
 
 my $iprscan_tsv = shift;
@@ -34,7 +33,7 @@ sub keep_match {
 my $GOTSV = 'go.tsv';
 if(!-e $GOTSV){
   `curl -OL http://purl.obolibrary.org/obo/go.obo`;
-  `perl  /home/smr/sciproj/SBOMA/mapGO/get_id_and_names.pl go.obo > $GOTSV`;
+  `perl "$RealBin/get_id_and_names.pl" go.obo > $GOTSV`;   # go.obo -> go.tsv (next to this script)
 }
 
 open GO, $GOTSV or die "cant open $GOTSV\n";
