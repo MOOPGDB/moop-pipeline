@@ -1,6 +1,15 @@
 -- ============================================================================
 -- MOOP full-text search index  (SQLite FTS5)
 -- ============================================================================
+-- OWNER: this copy (moop, scripts/sql/) is the one the website's search is built against.
+-- scripts/rebuild_fts_indexes.sh reads it. The build pipeline (MOOPGDB/moop-pipeline,
+-- data_loaders/build_fts_index.sql) keeps an exact copy; change THIS file first and send
+-- the change to compute. Agreed in the repo split, 2026-12-07 (phase 2a).
+--
+-- STAMP: the transaction ends by setting PRAGMA user_version to FTS_VERSION (below).
+-- Raise the number whenever the index layout changes, so a database built with an older
+-- copy can be told apart (0 = built before stamps existed, 2026-12-16).
+--
 -- Run this as the LAST step of building an organism.sqlite, AFTER every gene set
 -- (load_genes_sqlite.pl) and every annotation source (load_annotations_sqlite.pl)
 -- have been loaded:
@@ -59,7 +68,7 @@ DROP TABLE IF EXISTS feature_search;
 --    so a gene whose NAME matches still turns up with its annotation rows.
 --    annotation_type_code exists so the candidate pool can be filtered BY TYPE inside
 --    the index, which is what lets search stop paying for bm25() -- see
---    SEARCH_COST_MODEL_2026-07-31.md (moop docs/plans/). It is a CODE, never the type name:
+--    notes/SEARCH_COST_MODEL_2026-07-31.md. It is a CODE, never the type name:
 --    unicode61 splits on '_' and porter stems the pieces, so a column holding
 --    "RBBH_Homolog" indexes the token "homolog" and so does "Homologs". Filtering on
 --    Homologs then returned 870,674 rows where only 69,398 qualified (69,398 + 801,276
@@ -102,6 +111,10 @@ SELECT f.feature_id,
        f.feature_name,
        f.feature_description
 FROM feature f;
+
+-- FTS_VERSION = 1 (see STAMP at the top). Inside the transaction, so it is set only
+-- when the rebuild above committed.
+PRAGMA user_version = 1;
 
 COMMIT;
 
