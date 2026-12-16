@@ -588,7 +588,7 @@ sub detect_format {
     # rename_RefSeq_cds_fasta.pl's loud failure. Mirrors the same override in
     # process_one_geneset.sh's shell-level detector; the two are duplicated the
     # same way the original ensembl/refseq detection already was, and must be
-    # kept in sync. See notes/LIFTOVER_GENESET_CRITERIA.md.
+    # kept in sync. See docs/LIFTOVER_GENESET_CRITERIA.md.
     if ($fmt eq 'refseq' && ($source =~ /^lift(on|off)$/i || !_any_cds_has_id($file))) {
         $fmt = 'generic';
     }

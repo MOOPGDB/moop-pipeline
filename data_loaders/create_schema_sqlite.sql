@@ -188,7 +188,7 @@ ON feature_annotation (annotation_id);
  * the GENE, never its transcripts. The long evidence sentence (gene_name_source.*.moop.tsv,
  * kind name_source) is kept in the files and NOT loaded.
  * The closest genes and the HOG paralogs are ordinary annotations and are not here.
- * See notes/NAMING_STATEMENTS_ON_SITE_PLAN.md (FINAL DESIGN).
+ * See NAMING_STATEMENTS_ON_SITE_PLAN.md (moop docs/plans/) (FINAL DESIGN).
  */
 
 -- Where an accession links to. One row per database, filled by the loader from the files'

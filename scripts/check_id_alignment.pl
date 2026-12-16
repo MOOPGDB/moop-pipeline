@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# The gate of notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md: does a gene set's genes.gff and FASTAs carry the
+# The gate of GFF_FASTA_ID_ALIGNMENT_PLAN.md (moop docs/plans/): does a gene set's genes.gff and FASTAs carry the
 # same IDs and names as its features in organism.sqlite? Read-only.
 #
 #   check_id_alignment.pl <organism> <organism.sqlite> <assembly> <gene_set> <source> <build_dir> <details.tsv> [exceptions.tsv]
@@ -135,7 +135,7 @@ sub read_gff {
 
 ## Differences that follow from how the database is built, recognised from genes.gff itself, so a new
 ## RefSeq/Ensembl gene set needs no rows in id_alignment_exceptions.tsv (which keeps the one-offs no
-## rule describes). id => reason. Rules, worked out on 2026-10-21 (notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md):
+## rule describes). id => reason. Rules, worked out on 2026-10-21 (GFF_FASTA_ID_ALIGNMENT_PLAN.md (moop docs/plans/)):
 ##   second placement   NCBI places a coding gene, mRNA or CDS more than once and suffixes the copies -2, -3..
 ##                      (refseq): the database has one feature per GeneID, transcript and protein
 ##   no protein_id      a CDS without one (pseudogene, RefSeq immune gene segment): not loaded

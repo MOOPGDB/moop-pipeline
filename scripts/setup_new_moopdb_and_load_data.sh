@@ -13,7 +13,7 @@ set -euo pipefail
 #
 # Two layouts are in use and both must work:
 #   compute:  .../v2/scripts/<this script>  with  .../v2/data_loaders/*.pl
-#   moop repo: config/build_and_load_db/  -- everything flat, side by side
+#   repo:     moop-pipeline/  -- everything flat, side by side
 #
 # This used to be a bare "$REPO/data_loaders", which resolved to a directory
 # that does not exist in the repo, so every perl/sqlite3 path below was silently

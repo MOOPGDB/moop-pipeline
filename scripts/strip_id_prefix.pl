@@ -80,7 +80,7 @@ use File::Basename qw(dirname);
 # second one a no-op on its own.
 #
 # Opt-in via `moop-lift-prefix:` in metadata.yaml (process_one_geneset.sh maps
-# that key to `--add` with no `--strip`). See notes/LIFTOVER_GENESET_CRITERIA.md.
+# that key to `--add` with no `--strip`). See docs/LIFTOVER_GENESET_CRITERIA.md.
 # ---------------------------------------------------------------------------
 
 # The GFF attributes that carry a feature ID. `namesrc` matters and is easy to
@@ -207,7 +207,7 @@ sub rewrite_gff {
             # transcript's -- left unprefixed, 15,575 Parastichopus genes showed 'rna-XM_...' in the
             # database, found 2026-10-30); a real symbol must stay as it is. Prefixing every
             # Name= gave Parastichopus 'parpar1_MOAP1' in the database and genes.gff while its
-            # FASTAs said 'MOAP1' (found 2026-10-21, notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md). namesrc
+            # FASTAs said 'MOAP1' (found 2026-10-21, GFF_FASTA_ID_ALIGNMENT_PLAN.md (moop docs/plans/)). namesrc
             # starts with the name source, not an ID ("Ensembl_Homo_sapiens|RBBH_Homolog|<id>|..."),
             # so prepending to it only ever produced "parpar1_Ensembl_Homo_sapiens|...".
             if (!length $strip) {

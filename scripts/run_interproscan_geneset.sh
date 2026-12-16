@@ -5,7 +5,7 @@
 ## reads (interproscan/interproscan_results.tsv.gz), the annotation pipeline's names.
 ## Also merges the chunks' JSON into interproscan_results.json.gz: the TSV carries only
 ## the PANTHER family (PTHR...), the JSON's TreeGrafter block the subfamily
-## (PTHR...:SF...) that naming v2 is to use (notes/NAMING_V2_PLAN.md).
+## (PTHR...:SF...) that naming v2 is to use (docs/NAMING_V2_PLAN.md).
 ##
 ## This can take hours — run it in tmux/screen or with nohup, not directly
 ## in a shell you might disconnect from.

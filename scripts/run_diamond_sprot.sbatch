@@ -15,7 +15,7 @@
 # To build from it, point the build at the run:  ANNOTATIONS=<run> sbatch ...
 #
 # Columns 1-4 are the annotation pipeline's; 5-17 are the ones naming v2 uses for
-# identity/coverage/bitscore filtering (notes/NAMING_V2_PLAN.md). Without them
+# identity/coverage/bitscore filtering (docs/NAMING_V2_PLAN.md). Without them
 # assign_gene_names_v2.pl falls back to E-value only.
 #
 # Don't sbatch this directly — run run_diamond_sprot.sh instead, which lets

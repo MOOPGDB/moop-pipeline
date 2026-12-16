@@ -1,5 +1,5 @@
 # Features allowed to differ between organism.sqlite, genes.gff and the FASTAs that no rule of
-# scripts/check_id_alignment.pl describes (notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md). The common cases
+# scripts/check_id_alignment.pl describes (GFF_FASTA_ID_ALIGNMENT_PLAN.md (moop docs/plans/)). The common cases
 # -- second placements, CDSs without a protein_id, immune gene segments, mitochondrial mRNAs without
 # transcript_id -- are recognised from genes.gff by rule_exceptions() and need no rows here
 # (moved out of this file 2026-10-29; the rules cover every row they replaced). Left:

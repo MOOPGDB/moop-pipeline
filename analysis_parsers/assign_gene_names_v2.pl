@@ -9,7 +9,7 @@ use GeneNamingV2 qw(clean_name split_symbol is_placeholder_symbol is_informative
 use OmaHogOrthologs qw(read_hog_orthologs parse_oma_header read_id_map target_ids);
 
 # Gene naming v2: a name for every gene and, separately, its closest human gene.
-# Design: notes/NAMING_V2_PLAN.md.
+# Design: docs/NAMING_V2_PLAN.md.
 #
 #   assign_gene_names_v2.pl --isoforms isoforms.tsv --protein-fasta protein.aa.fa \
 #       --hgnc-dir moop/hgnc [--oma-dir OMA_v2/<org>/<asm>/<gs> --oma-code CODE] \
@@ -38,7 +38,7 @@ use OmaHogOrthologs qw(read_hog_orthologs parse_oma_header read_id_map target_id
 # Similarity hits must report coverage (NORMAL: E <= 1e-10, both coverages >= 50%); DIAMOND
 # output without coverage columns is not used. Several human genes (a 1:many or many:many
 # family), or tier 7 (a PANTHER subfamily), are reported as ONE family entry, never as a
-# member picked by score. Notes/GENE_NAMING_METHODS.md has the full method.
+# member picked by score. docs/GENE_NAMING_METHODS.md has the full method.
 #
 # Closest gene in another species (--closest-species, from geneset_config.yaml), strongest first
 # (the rank is the Score of its moop table):

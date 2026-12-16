@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# RefSeq/Ensembl genes.gff with the database's gene and mRNA IDs (notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md).
+# RefSeq/Ensembl genes.gff with the database's gene and mRNA IDs (GFF_FASTA_ID_ALIGNMENT_PLAN.md (moop docs/plans/)).
 #
 #   format_gff_ids.pl <genes.gff> <id_map.tsv> > genes.formatted.gff
 #

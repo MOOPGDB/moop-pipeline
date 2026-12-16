@@ -39,6 +39,9 @@
 # The MOOP site copy2moop_v2.sh sends to: ssh host and its organisms folder
 : "${MOOP_REMOTE:=moop-host}"
 : "${MOOP_REMOTE_ROOT:=/path/to/moop/organisms}"
+# optional: the expression bundle checker copy2moop runs before sending a bundle
+# (default: check_expression_bundle.pl in a moop-expression clone next to this repo)
+: "${EXPRESSION_CHECKER:=}"
 # The two site files, default next to this file: per-gene-set naming inputs (template
 # geneset_config.yaml.example) and allowed ID differences (template id_alignment_exceptions.tsv.example)
 : "${GENESET_CONFIG:=}"

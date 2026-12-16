@@ -20,7 +20,7 @@ use Cwd qw(abs_path);
 # makes it impossible: constants and state at file level, all work in main(), and main();
 # as the last line -- see the LAYOUT note in assign_gene_names_v2.pl.
 #
-# Default: every .pl/.pm under config/build_and_load_db (not old/, not tests/). A file-level
+# Default: every .pl/.pm in this repo (not old/, not tests/). A file-level
 # statement is anything outside a sub at brace depth 0; "work" is any such statement that is
 # not use/no/package, a declaration, a sub, BEGIN/END, or "1;". The check is textual, so
 # braces inside strings can confuse it -- it errs towards reporting, never towards passing

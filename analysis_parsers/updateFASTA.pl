@@ -7,7 +7,7 @@ use Data::Dumper;
 # instead of being cleared to ">id". For RefSeq/Ensembl, whose FASTAs also hold records MOOP does not
 # load (non-coding XR_/lincRNA/tRNA transcripts) and whose geneNames.tsv has a row for every loaded
 # feature, "not in geneNames.tsv" means "not a database feature", so the source's description is
-# the only one there is (notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md).
+# the only one there is (GFF_FASTA_ID_ALIGNMENT_PLAN.md (moop docs/plans/)).
 #
 # --by-gene: every record takes its GENE's row (GroupId) instead of its own, which is what the
 # RefSeq/Ensembl database holds (parse_GFF3_to_MOOP_TSV.pl gives every row of a gene the gene's

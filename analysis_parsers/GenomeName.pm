@@ -11,7 +11,7 @@ our @EXPORT_OK = qw(genome_name_from_metadata);
 # Before this, the parsers wrote simrbase-prefix there: the gene-ID prefix, not a name.
 # Assemblies of one organism that share a prefix became indistinguishable on the web
 # (Smed dd_v6 / A2h1 / A2h2 all "SMED", both lampreys "PMZ").
-# See notes/ASSEMBLY_NAME_IS_ID_PREFIX_FROM_WEB_2026-11-20.md.
+# See ASSEMBLY_NAME_IS_ID_PREFIX_FROM_WEB_2026-11-20.md (moop-notes).
 #
 # Order:
 #   1. genome-name: from metadata.yaml (whole value, so a name may contain spaces), unless empty or NA.

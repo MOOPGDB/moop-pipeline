@@ -13,7 +13,7 @@
 #   $OUT_BASE/<db>/diamond_results.tsv.gz, db_version.txt, diamond_version.txt
 #
 # Columns 1-4 are the annotation pipeline's; 5-17 are the ones naming v2 uses for
-# identity/coverage/bitscore filtering (notes/NAMING_V2_PLAN.md). Without them
+# identity/coverage/bitscore filtering (docs/NAMING_V2_PLAN.md). Without them
 # assign_gene_names_v2.pl falls back to E-value only.
 #
 # Everything arrives through --export from run_diamond_all.sh. Nothing is sourced

@@ -3,7 +3,7 @@
 #
 #   parse_BUSCO_to_MOOP_JSON.pl <busco_dir> <protein.aa.fa> <out.json>
 #
-# The contract is notes/BUSCO_GENE_SET_SPEC.md. MOOP never parses BUSCO's own files: their wording
+# The contract is BUSCO_GENE_SET_SPEC.md (moop docs/). MOOP never parses BUSCO's own files: their wording
 # and JSON keys change between BUSCO versions, so this script reads the short_summary*.txt BUSCO
 # wrote (every version has one) and emits one shape. A BUSCO upgrade changes this script, not MOOP.
 #

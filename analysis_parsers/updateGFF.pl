@@ -4,7 +4,7 @@ use warnings;
 use Data::Dumper;
 use URI::Escape;
 
-# --keep-source-names (RefSeq/Ensembl, notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md): a line keeps the
+# --keep-source-names (RefSeq/Ensembl, GFF_FASTA_ID_ALIGNMENT_PLAN.md (moop docs/plans/)): a line keeps the
 # source's own Name= wherever this script would otherwise name it by its own ID or leave it
 # unnamed -- a gene naming v2 left without a symbol (LOC116613694, not 116613694), non-coding
 # genes and transcripts not in geneNames.tsv (LOC125561164, tRNA symbols), CDS lines. A symbol

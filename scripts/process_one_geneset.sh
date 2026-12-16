@@ -549,7 +549,7 @@ has_data EggNOG2GO.eggnog.reduced.moop.tsv \
 ## KEGG Orthology, Pathway and Module annotations from eggNOG-mapper's KEGG_ko column, with pathways and modules
 ## worked out again from a dated KEGG snapshot (fetch_kegg_reference.sh -> $REFERENCE_DATA/kegg/current), so every
 ## gene set uses the same KEGG version. See analysis_parsers/parse_KEGG_to_MOOP_TSV.py and
-## notes/KEGG_PATHWAY_PLAN_2026-11-13.md. KEGG_DIR= (empty) skips it.
+## KEGG_PATHWAY_PLAN_2026-11-13.md (moop docs/plans/). KEGG_DIR= (empty) skips it.
 : "${KEGG_DIR=$REFERENCE_DATA/kegg/current}"
 make_kegg_moop() {
   local EDIR="$ANALYSIS_DIR/eggnog_mapper" VERSION_FILE RESULTS EVERSION
@@ -653,7 +653,7 @@ has_data DeepLoc.domains.moop.tsv \
   || { echo "Building DeepLoc moop files"; make_deeploc_moop; }
 
 # ── BUSCO ─────────────────────────────────────────────────────────────────────
-## Completeness of the gene set, for the gene set page: busco.json (notes/BUSCO_GENE_SET_SPEC.md).
+## Completeness of the gene set, for the gene set page: busco.json (BUSCO_GENE_SET_SPEC.md (moop docs/)).
 ## Not loaded into the database -- copy2moop_v2.sh ships the file. DERIVED, so it is remade on
 ## every run (a parse of a few small files), unlike geneset.json: a reload must never leave the
 ## BUSCO of old gene models on the page. A failed parse removes busco.json and warns rather than
@@ -892,7 +892,7 @@ fi
 ## remove this gene set's earlier entries from today's missing-files log; the checks below re-add any still missing
 sed -i "/\t${THIS_ORG}\t${ASSEMBLY}\t${GENE_SET}\t/d" "$MISSING_LOG" 2>/dev/null
 
-# ── Gene naming v2 (notes/NAMING_V2_PLAN.md) ──────────────────────────────────
+# ── Gene naming v2 (docs/NAMING_V2_PLAN.md) ──────────────────────────────────
 ## assign_gene_names_v2.pl gives every gene a name (geneNames.tsv) and, separately, its
 ## closest human gene and closest gene in each closest_species of geneset_config.yaml
 ## (closest_<tag>.tsv for the GFF, closest_<tag>.moop.tsv for the database). It reads the analysis
@@ -1084,7 +1084,7 @@ if $HAS_GFF; then
   ## ID=/protein_id= at all (already proven for this exact shape: Nematostella
   ## NV2's CDS lines also carry no ID=, and it loads fine because it was never
   ## misclassified as refseq in the first place). See
-  ## notes/LIFTOVER_GENESET_CRITERIA.md. Kept in sync with the same override in
+  ## docs/LIFTOVER_GENESET_CRITERIA.md. Kept in sync with the same override in
   ## parse_GFF3_to_MOOP_TSV.pl::detect_format.
   if [ "$GFF_SOURCE" = "refseq" ]; then
     LIFT_TOOL=$(awk -F'\t' '!/^#/ && NF>=9 {print $2; exit}' "$GENESET_DIR/genes.gff")
@@ -1099,7 +1099,7 @@ if $HAS_GFF; then
   ## runs. Without it, every downstream step (naming, features.tsv, the load
   ## itself) would still "succeed" using borrowed XM_/XP_ accessions as this
   ## organism's own feature ids -- exactly the kind of looks-fine-but-empty-or-
-  ## wrong state notes/LIFTOVER_GENESET_CRITERIA.md was written about. Stopping
+  ## wrong state docs/LIFTOVER_GENESET_CRITERIA.md was written about. Stopping
   ## here, before any work happens, is cheaper than stopping after and it can
   ## never let a bad organism.sqlite reach the copy-to-moop step.
   if [ "$GFF_SOURCE" = "lift" ] && [ -z "$(read_meta_key moop-lift-prefix)" ]; then
@@ -1110,7 +1110,7 @@ if $HAS_GFF; then
     echo "       Its feature ids are borrowed accessions from whatever genome the" >&2
     echo "       annotation was lifted from, and must be given a prefix before" >&2
     echo "       loading so they are never mistaken for this organism's own --" >&2
-    echo "       see notes/LIFTOVER_GENESET_CRITERIA.md." >&2
+    echo "       see docs/LIFTOVER_GENESET_CRITERIA.md." >&2
     echo "" >&2
     echo "       Add a line to:" >&2
     echo "         $GENESET_DIR/metadata.yaml" >&2
@@ -1282,7 +1282,7 @@ if $HAS_GFF; then
 
   ## moop-lift-prefix: a liftover gene set's (GFF_SOURCE=lift) feature IDs are
   ## borrowed accessions from whatever genome the annotation was lifted from --
-  ## see notes/LIFTOVER_GENESET_CRITERIA.md. Prepending a short organism code
+  ## see docs/LIFTOVER_GENESET_CRITERIA.md. Prepending a short organism code
   ## means a borrowed XM_/XP_ accession is never mistaken for this organism's
   ## own. Same script as above, empty --strip means "prepend, don't replace"
   ## (see strip_id_prefix.pl's own header) -- same four id attributes, same
@@ -1355,7 +1355,7 @@ if $HAS_GFF; then
   fi
 
   ## RefSeq/Ensembl: genes.gff and the FASTAs carry the database's IDs and names
-  ## (notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md). The delivered genes.gff says gene-LOC5505848 /
+  ## (GFF_FASTA_ID_ALIGNMENT_PLAN.md (moop docs/plans/)). The delivered genes.gff says gene-LOC5505848 /
   ## rna-XM_... (Ensembl gene:/transcript:) where the database and FASTAs say 5505848 / XM_...,
   ## and the FASTA headers keep the source's name where naming v2 replaced it.
   ##   - format_gff_ids.pl: gene/mRNA ID= and every Parent= naming them -> database IDs, the
@@ -1429,7 +1429,7 @@ if $HAS_GFF; then
     mv organism.json "$DATA/$THIS_ORG/organism.json"
   fi
 
-  ## The gate (notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md): genes.gff and the FASTAs as shipped
+  ## The gate (GFF_FASTA_ID_ALIGNMENT_PLAN.md (moop docs/plans/)): genes.gff and the FASTAs as shipped
   ## against this gene set's rows in organism.sqlite. Read-only; warns, does not stop the
   ## build (a database loaded before today's parser fails on names until it is reloaded).
   ## Details in id_alignment.details.tsv, which copy2moop_v2.sh does not ship.
@@ -1453,7 +1453,7 @@ if $HAS_GFF; then
     fi
     build_index "$ASSEMBLY_DATA/genome.fa" "$ASSEMBLY_DATA/genome.fa.ndb" \
       makeblastdb -in "$ASSEMBLY_DATA/genome.fa" -dbtype nucl -parse_seqids
-    ## Assembly statistics for the organism page (notes/ASSEMBLY_STATS_SPEC.md). Per ASSEMBLY,
+    ## Assembly statistics for the organism page (ASSEMBLY_STATS_SPEC.md (moop docs/)). Per ASSEMBLY,
     ## though this runs per gene set: the script exits at once when assembly_stats.json records
     ## genome.fa's current size and mtime (and its format is current), so an assembly's first gene
     ## set computes it and the rest skip. After the .fai, which it is checked against. A failure removes the file and

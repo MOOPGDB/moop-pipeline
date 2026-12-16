@@ -1,7 +1,7 @@
-# Perl modules the build pipeline (config/build_and_load_db) loads.
+# Perl modules the build pipeline (this repo) loads.
 #
 # Install with any of:
-#   cpanm --installdeps config/build_and_load_db                # into whatever perl is first in PATH
+#   cpanm --installdeps .                                      # into whatever perl is first in PATH
 #   sudo dnf install perl-JSON-PP perl-FindBin perl-DBI perl-DBD-SQLite perl-URI perl-CPAN-Meta-YAML \
 #        perl-IO-Compress perl-Digest-MD5 perl-Data-Dumper perl-Getopt-Long perl-File-Temp \
 #        perl-File-Find perl-File-Basename perl-PathTools perl-POSIX perl-Exporter      # RHEL/Rocky 9
@@ -15,7 +15,7 @@
 # Where it runs: the compute box only (the pipeline uses ~/.local/bin/perl, 5.42, first in PATH).
 # The web server needs NONE of these -- it runs no Perl; MOOP reads the pipeline's output with PHP.
 #
-# Built 2026-10-20 by scanning every tracked .pl/.pm under config/build_and_load_db (not old/) for
+# Built 2026-10-20 by scanning every tracked .pl/.pm in this repo (not old/) for
 # use/require. When a script starts using a new module, add it here. Comments name one example
 # user of each module.
 

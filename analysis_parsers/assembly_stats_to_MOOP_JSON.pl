@@ -3,7 +3,7 @@
 #
 #   assembly_stats_to_MOOP_JSON.pl <genome.fa> <out.json> [genome.fa.fai]
 #
-# The contract, with the exact definition of every field, is notes/ASSEMBLY_STATS_SPEC.md.
+# The contract, with the exact definition of every field, is ASSEMBLY_STATS_SPEC.md (moop docs/).
 #
 # ONE PER ASSEMBLY, called once per GENE SET: process_one_geneset.sh runs this for every gene set,
 # and an assembly can carry several. So the script decides for itself whether there is work to
@@ -32,7 +32,7 @@ use JSON::PP;
 use Digest::MD5;
 use POSIX qw(strftime);
 
-## bump when a definition in notes/ASSEMBLY_STATS_SPEC.md changes: every file is then recomputed
+## bump when a definition in ASSEMBLY_STATS_SPEC.md (moop docs/) changes: every file is then recomputed
 ## 2: fasta_bytes + fasta_mtime added, and currency is decided by them (2026-10-20)
 my $FORMAT_VERSION = 2;
 ## a run of at least this many N splits a scaffold into contigs (QUAST's default)

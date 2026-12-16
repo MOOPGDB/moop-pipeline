@@ -9,7 +9,7 @@ our @EXPORT_OK = qw(
   load_hgnc hgnc_record
 );
 
-# Name handling for gene naming v2 (see notes/NAMING_V2_PLAN.md):
+# Name handling for gene naming v2 (see docs/NAMING_V2_PLAN.md):
 # cleaning hit names, deciding whether a hit is informative, adding "-like", and the
 # HGNC table used to turn any human id into the current symbol and approved name.
 #

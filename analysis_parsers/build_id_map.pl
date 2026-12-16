@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # One gene set's ID map: every feature MOOP loads, its MOOP ID, its parent, and the IDs it had
-# in the delivered files. notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md (v3) -- the ONLY code that knows
+# in the delivered files. GFF_FASTA_ID_ALIGNMENT_PLAN.md (moop docs/plans/) (v3) -- the ONLY code that knows
 # RefSeq, Ensembl, other, lift and the prefix keys.
 #
 #   build_id_map.pl --gff <delivered genes.gff> --source refseq|ensembl|other|lift --out <id_map.tsv>

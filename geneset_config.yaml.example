@@ -13,7 +13,7 @@
 # How a gene gets its name -- the first step that yields one wins. A plain name only from an
 # orthology call; "-like" for full-length similarity; a family name when the evidence stops at
 # the family; otherwise no name (better none than a wrong one). Full rules and the decision tree:
-# notes/GENE_NAMING_METHODS.md, notes/NAMING_DECISION_TREE.md.
+# docs/GENE_NAMING_METHODS.md, docs/NAMING_DECISION_TREE.md.
 #   1. human_curated_gene_names   names a person assigned; used exactly as given, never checked
 #   2. the gene set's own name    RefSeq/Ensembl gene sets only; or a closest_species with
 #      use_for_names: true        its OMA 1:1 / many:1 ortholog, else its hits file -- turn on

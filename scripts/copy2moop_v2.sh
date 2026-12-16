@@ -10,7 +10,7 @@
 ## Besides each gene set's files, an organism's crosswalk.sqlite (RosettaStone puts it in
 ## data/<Organism>/) goes with it, and data/.clades/<clade>/homologs.sqlite (build_clade_homologs.py)
 ## goes to organisms/.clades/<clade>/. A gene set's expression bundles (<gene_set>/expression/<experiment>/,
-## config/expression/make_bundle.sh) go with it, one experiment folder at a time. The KEGG reference snapshot (fetch_kegg_reference.sh,
+## moop-expression make_bundle.sh) go with it, one experiment folder at a time. The KEGG reference snapshot (fetch_kegg_reference.sh,
 ## $REFERENCE_DATA/kegg/current/) goes to organisms/.kegg/: the site reads each pathway's full KO list
 ## (coverage "38 of 120 KOs"), pathway names and classes, and the snapshot date from it.
 ##
@@ -289,7 +289,7 @@ db_is_complete() {
   [ "$n" = "2" ]
 }
 
-## Expression bundles (config/expression/make_bundle.sh; notes/EXPRESSION_BUNDLE_SPEC.md):
+## Expression bundles (moop-expression make_bundle.sh; EXPRESSION_BUNDLE_SPEC.md (moop docs/)):
 ## <gene_set>/expression/<experiment>/ -> the same place on the site, ONE EXPERIMENT AT A TIME, each with
 ## rsync --delete inside its own folder so a file dropped from a bundle goes from the site too. Never the
 ## whole expression/ folder with --delete: bundles made by hand on the site (Nvec Dunn/Lotan/Technau, Smed
@@ -298,9 +298,10 @@ db_is_complete() {
 ## featureCounts output stays in the expression working folder (COUNTS_WORK), so only bundles are here.
 copy_expression() {
   local geneset_data=$1 remote_geneset=$2 label=$3 dir exp f missing n_sent=0 n_refused=0 check_out
-  ## every bundle is checked before it is sent (the site's own rules; notes/EXPRESSION_CHECKER_FROM_WEB_2026-12-02.md)
+  ## every bundle is checked before it is sent (the site's own rules; EXPRESSION_CHECKER_FROM_WEB_2026-12-02.md (moop-notes))
   local checker
-  checker=$(cd "$SCRIPT_DIR/../.." && pwd)/expression/check_expression_bundle.pl
+  ## EXPRESSION_CHECKER (pipeline.conf), else a moop-expression clone next to this repo
+  checker=${EXPRESSION_CHECKER:-$(cd -P "$SCRIPT_DIR/../.." && pwd)/moop-expression/check_expression_bundle.pl}
   shopt -s nullglob
   local dirs=("$geneset_data"/expression/*/)
   shopt -u nullglob
@@ -317,7 +318,7 @@ copy_expression() {
       continue
     fi
     if [ ! -f "$checker" ]; then
-      log "      expression $exp — NOT SENT: no checker at $checker (git sparse-checkout add config/expression)"
+      log "      expression $exp — NOT SENT: no checker at $checker (set EXPRESSION_CHECKER in pipeline.conf)"
       n_refused=$(( n_refused + 1 ))
       continue
     fi
@@ -565,7 +566,7 @@ copy_clades() {
   return 0
 }
 
-## KEGG reference snapshot -> organisms/.kegg/ (notes/KEGG_GENE_PAGE_PLAN.md). The gene sets' KEGG
+## KEGG reference snapshot -> organisms/.kegg/ (KEGG_GENE_PAGE_PLAN.md (moop docs/plans/)). The gene sets' KEGG
 ## annotations carry the snapshot date in annotation_source_version, so the site can tell when the copy
 ## here is a different snapshot from the one a gene set was loaded with. Sets KEGG_FAILED.
 KEGG_FILES=(info.txt pathway.tsv module.tsv ko_pathway.tsv ko_module.tsv pathway_classes.json)

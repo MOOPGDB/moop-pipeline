@@ -86,7 +86,7 @@ sub detect_format {
     # as a bare header. Mirrors the same override in process_one_geneset.sh's
     # shell-level detector and parse_GFF3_to_MOOP_TSV.pl::detect_format; all three
     # are duplicated the same way the original ensembl/refseq detection already
-    # was, and must be kept in sync. See notes/LIFTOVER_GENESET_CRITERIA.md.
+    # was, and must be kept in sync. See docs/LIFTOVER_GENESET_CRITERIA.md.
     if ($fmt eq 'refseq' && ($source =~ /^lift(on|off)$/i || !_any_cds_has_id($file))) {
         $fmt = 'generic';
     }

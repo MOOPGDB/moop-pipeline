@@ -4,7 +4,7 @@
 > 2026-09-14 plan, written against naming v1 (`BEST_MAPPING`/`NEXT_BEST_MAPPING`,
 > `build_gene_name_params()`), and is kept as history. What was built:
 >
-> - `config/build_and_load_db/scripts/geneset_config.yaml` -- nested org > assembly > gene set, with
+> - `scripts/geneset_config.yaml` -- nested org > assembly > gene set, with
 >   the naming order documented in its header. Settings: `human_curated_gene_names` (used as
 >   given, never checked), `preferred_naming_species` (`oma_code`, `hits`, `label`,
 >   `same_species`), `extra_similarity_hits`.

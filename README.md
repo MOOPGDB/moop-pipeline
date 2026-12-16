@@ -57,6 +57,17 @@ that started it, else `./pipeline.conf` in the folder you run (or submit) from. 
 as `config: <path>`. `geneset_config.yaml` and `id_alignment_exceptions.tsv` are read from the folder of
 `pipeline.conf` unless it names them (`GENESET_CONFIG`, `ID_ALIGNMENT_EXCEPTIONS`).
 
+## Methods (docs/)
+
+| File | What it covers |
+|---|---|
+| `docs/GENE_NAMING_METHODS.md` | how every gene gets its name: sources, order, versions, parameters, checks |
+| `docs/NAMING_QUICK_REFERENCE.md` | the naming rules on one page |
+| `docs/NAMING_DECISION_TREE.md` (+ `.svg`) | the naming decisions as a diagram |
+| `docs/NAMING_PATHWAYS.md` | how many genes took each naming path (made by `scripts/naming_pathways.pl`) |
+| `docs/NAMING_V2_PLAN.md` | the design of naming v2 |
+| `docs/LIFTOVER_GENESET_CRITERIA.md` | when a lifted-over gene set gets an ID prefix |
+
 ## Data hierarchy
 
 ```
@@ -106,7 +117,7 @@ Every source needs the two sides made to agree, and each source disagrees differ
   would otherwise collide with a transcript ID.
 - **transcript2gene (T2G)** — all three FASTAs share one identifier, so the type is
   decided by which file is read. This is why T2G gene sets can end up with a single
-  collapsed feature row; see `notes/` for the open design question.
+  collapsed feature row; an open design question.
 
 When this invariant breaks, **nothing errors** — sequence retrieval simply returns
 nothing. Verify with `scripts/check_sequence_id_match.sh`, and note that the renamers
