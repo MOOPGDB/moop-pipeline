@@ -238,6 +238,11 @@ from both.
 4. `data_loaders/make_annotation_sources_cache.pl`
 5. `data_loaders/build_fts_index.sql`, then `VACUUM`
 
+`data_loaders/build_fts_index.sql` is an exact copy of the MOOP site's `scripts/sql/build_fts_index.sql`
+(MOOPGDB/moop): the site owns the search index layout. Every organism job first runs
+`scripts/check_fts_sql.sh`, which compares the two (`FTS_SQL_URL` in `pipeline.conf`) and stops the job when they
+differ or the site's copy cannot be fetched; `FTS_CHECK=0` skips it on purpose. CI runs the same check on every push.
+
 Steps 4 and 5 rewrite the whole organism database, so running them per gene set did the
 same work N times over an ever-growing file — three full FTS rebuilds and three
 `VACUUM`s for a 1.8 GB, 3-gene-set organism. Keep them at the organism level.

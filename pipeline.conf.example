@@ -31,6 +31,9 @@
 # conda's setup script and the environment name
 : "${CONDA_SH:=/path/to/miniconda3/etc/profile.d/conda.sh}"
 : "${GOATOOLS_ENV:=goatools}"
+# The MOOP site's search-index SQL; data_loaders/build_fts_index.sql must be an exact copy
+# (scripts/check_fts_sql.sh, run at the start of every organism job). FTS_CHECK=0 skips it on purpose.
+: "${FTS_SQL_URL:=https://raw.githubusercontent.com/MOOPGDB/moop/main/scripts/sql/build_fts_index.sql}"
 # Slurm logs of the DIAMOND / InterProScan array jobs (relative = under the folder you submit from)
 : "${SLURM_LOG_DIR:=slurm_logs}"
 # InterProScan runs (run_interproscan_geneset.sbatch): the install to run (default INTERPROSCAN_DIR),

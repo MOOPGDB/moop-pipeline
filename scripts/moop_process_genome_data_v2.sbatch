@@ -93,6 +93,11 @@ fi
 ## the folder this was submitted from (SLURM starts the job there). Sourced before the flags below are read.
 source "$SCRIPTS/paths.sh"
 
+## The search-index SQL must be the site's exact copy (scripts/check_fts_sql.sh). Checked first, so a
+## mismatch stops the job before any long step, not after the database has been rewritten.
+FTS_SQL_URL="${FTS_SQL_URL:-}" FTS_CHECK="${FTS_CHECK:-1}" \
+  bash "$SCRIPTS/check_fts_sql.sh" "$REPO/data_loaders/build_fts_index.sql" || exit 1
+
 ## --reload / --force may be given as a FLAG, anywhere among the arguments, as well
 ## as through the MOOP_RELOAD environment variable. The array path has to use the
 ## environment (run_all_v2.sh passes it via sbatch --export), but a hand-run should

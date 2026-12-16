@@ -36,6 +36,12 @@ jobs:
       # gene naming on a tiny made-up gene set, one gene per naming rule
       - name: Gene naming end to end
         run: perl tests/naming_end_to_end.pl
+      - name: Search SQL check (scripts/check_fts_sql.sh)
+        run: bash tests/check_fts_sql_test.sh
+      - name: Search SQL is the MOOP site's exact copy
+        env:
+          FTS_SQL_URL: https://raw.githubusercontent.com/MOOPGDB/moop/main/scripts/sql/build_fts_index.sql
+        run: bash scripts/check_fts_sql.sh
       - name: Settings lookup (lib/conf.sh)
         run: bash tests/conf_test.sh
       - name: Scripts find their settings the same way
