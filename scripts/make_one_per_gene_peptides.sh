@@ -38,7 +38,7 @@
 ## --overwrite-indices rebuilds every index that exists.
 ##
 ## Usage: bash make_one_per_gene_peptides.sh [options] [ENS_<species> ...]   (default: every ENS_*)
-##   --db-root DIR          the databases (default /n/sci/SCI-004223-SBGENOMES/db)
+##   --db-root DIR          the databases (default $REF_DB)
 ##   --release NAME         which release folder (default: whatever current points to)
 ##   --no-switch            leave peptide.fa.gz and the existing indices as they are
 ##   --no-diamond           build no DIAMOND index
@@ -55,7 +55,7 @@
 ##
 ##   module load diamond/2.1.13 blast/2.17.0
 ##   bash make_one_per_gene_peptides.sh --dry-run                                  # counts only, first
-##   bash make_one_per_gene_peptides.sh --db-root /n/sci/SCI-004223-SBGENOMES/db --release current \
+##   bash make_one_per_gene_peptides.sh --db-root /path/to/db --release current \
 ##        --threads 8 --overwrite-indices
 ##
 ## (--overwrite-indices makes both sets' indices fresh even where some exist; leave it out to keep
@@ -67,7 +67,7 @@
 ## make_canonical_peptide_dbs.sh there.
 set -euo pipefail
 
-DB_ROOT=/n/sci/SCI-004223-SBGENOMES/db
+DB_ROOT=${REF_DB:-}
 RELEASE=current
 SWITCH=1
 DIAMOND_INDEX=1

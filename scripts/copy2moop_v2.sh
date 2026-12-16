@@ -38,6 +38,10 @@ usage() {
   exit "${1:-1}"
 }
 
+for _a in "$@"; do case $_a in -h|--help) usage 0 ;; esac; done
+## Settings first: paths.sh takes -c/--conf FILE off the arguments before they are read below.
+source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
+
 ALL=false
 CLADES_ONLY=false
 KEGG_ONLY=false
@@ -90,10 +94,8 @@ log() { echo "$(date '+%Y-%m-%d %H:%M:%S')  $*" | tee -a "$LOGFILE"; }
 ## so a retry notice emitted during `have=$(... )` would be captured as the value.
 logerr() { echo "$(date '+%Y-%m-%d %H:%M:%S')  $*" | tee -a "$LOGFILE" >&2; }
 
-source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
-
-REMOTE=moop
-REMOTE_ROOT=/var/www/html/moop/organisms
+REMOTE=${MOOP_REMOTE:?set MOOP_REMOTE (ssh host of the MOOP site) in pipeline.conf}
+REMOTE_ROOT=${MOOP_REMOTE_ROOT:?set MOOP_REMOTE_ROOT (the site organisms folder) in pipeline.conf}
 
 ## EVERY connection here goes to one host, and the whole SLURM array hits it at once.
 ## sshd's default MaxStartups is 10:30:100 -- it starts randomly REFUSING connections
@@ -194,7 +196,7 @@ send() {
   ## which is the status of the `!` -- always 0. Every transport failure logged
   ## "returned 0", which is precisely the message that sends you looking at the data
   ## instead of the network. retry() captures the real status.
-  ## --chmod=Fa-x: files on /n/sci inherit group rwx from the default ACL and -a copied that
+  ## --chmod=Fa-x: files on the shared file system inherit group rwx from the default ACL and -a copied that
   ## mode, so data files arrived as 770 (2026-11-19, from the web side); now 660. Directories
   ## keep their mode. Before RSYNC_EXTRA, so the clades' --chmod=F664 still applies after it.
   if ! retry "rsync to $dest" \

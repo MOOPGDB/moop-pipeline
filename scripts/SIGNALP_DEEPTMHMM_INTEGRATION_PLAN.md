@@ -209,7 +209,7 @@ without a reason). Read this before doing anything else next session.
    100% attached, 0 not-found, source rows correct (`DeepTMHMM|1.0`,
    `SignalP|SignalP-6.0`, both with NULL accession URL).
 2. On the **production web root** (`/var/www/html/moop` on host
-   `simrbasenew` — this is the LIVE site, not a test copy, learned the hard
+   `the live site host` — this is the LIVE site, not a test copy, learned the hard
    way), switched from `main` to branch `signalp-deeptmhmm-integration`
    (`d359bd6`). A pre-existing uncommitted local change to `tests/smoke_tests.php`
    (a wanted, in-progress track-sheet-metadata test the user wants to keep) was
@@ -283,7 +283,7 @@ as plain text, not a link:
 - `ACA1_PVKU01000002.1_000008.1` — DeepTMHMM TMhelix
 - `ACA1_PVKU01001747.1_000002.1` — DeepTMHMM Beta sheet (the mislabeling fix)
 
-A separate Claude Code session was started directly on `simrbasenew` to work
+A separate Claude Code session was started directly on `the live site host` to work
 this incident locally (I only have shell access to the dev/compute host, not
 that web server) — check whether that session already made progress before
 redoing diagnostics.
@@ -328,7 +328,7 @@ reconciled (rebase our branch on top of it, cherry-pick it onto our branch,
 or push it to `origin/main` and merge). Don't lose track of "manage groups:
 suggest groups the taxonomy tree says are missing" — it was live on
 production and currently is not, and it exists in exactly one place: local
-git history on `simrbasenew`. Should probably `git push` that commit (or a
+git history on `the live site host`. Should probably `git push` that commit (or a
 branch containing it) from that host before anyone runs `git checkout main`
 there again, so it isn't at risk of being lost.
 

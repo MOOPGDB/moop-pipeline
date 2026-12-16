@@ -4,7 +4,7 @@
 #             for gene naming; the original six columns are unchanged.
 #
 # PROPOSED VERSION for the annotation pipeline -- not run by this repo. The pipeline runs
-#   /n/projects/sm2699/SBG_v4/accessory_scripts/RBH/reciprocal_alignment.py
+#   the SBG_v4 accessory_scripts/RBH/reciprocal_alignment.py
 # (via sbatch_scripts/rbh_eross.sbatch, in src/rbh_eross/rbbh_venv). This file is that
 # script with the change applied; tested 2026-09-25 in that venv with diamond/2.1.13: the
 # first six output columns are byte-identical to the current script's.

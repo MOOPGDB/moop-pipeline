@@ -5,7 +5,8 @@
 #SBATCH --time=04:00:00
 #SBATCH --output=slurm_logs/%x_%j.out
 
-REPO=/n/sci/SCI-004223-SBGENOMES/dev/smr_dev/moop/build_and_load_db/v2
+## Submit from the working folder (pipeline.conf, data/, the links to the code): sbatch scripts/copy_all_to_moop.sbatch
+REPO=${SLURM_SUBMIT_DIR:?submit with sbatch from the working folder}
 SCRIPTS="$REPO/scripts"
 
 ## Copy every *active* organism/assembly/geneset (same detection as run_all_v2.sh):

@@ -1,0 +1,9 @@
+# Features allowed to differ between organism.sqlite, genes.gff and the FASTAs that no rule of
+# scripts/check_id_alignment.pl describes (notes/GFF_FASTA_ID_ALIGNMENT_PLAN.md). The common cases
+# -- second placements, CDSs without a protein_id, immune gene segments, mitochondrial mRNAs without
+# transcript_id -- are recognised from genes.gff by rule_exceptions() and need no rows here
+# (moved out of this file 2026-10-29; the rules cover every row they replaced). Left:
+#   e.g. a CDS copy of a protein placed more than once that the delivered CDS FASTA has no record for,
+#   or lifted models whose protein has internal stop codons.
+# Copy to id_alignment_exceptions.tsv in the working folder (next to pipeline.conf); one row per feature.
+# organism	gene_set	id	reason

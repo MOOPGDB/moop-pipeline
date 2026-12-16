@@ -4,8 +4,8 @@
 #SBATCH --mem=48gb
 #SBATCH --time=24:00:00
 #SBATCH --partition=compute
-#SBATCH --output=/n/sci/SCI-004223-SBGENOMES/slurm_logs/diamond/%x_%j.out
-#SBATCH --error=/n/sci/SCI-004223-SBGENOMES/slurm_logs/diamond/%x_%j.err
+#SBATCH --output=slurm_logs/diamond/%x_%j.out
+#SBATCH --error=slurm_logs/diamond/%x_%j.err
 #
 # DIAMOND blastp vs UniProt Swiss-Prot for one genomes/v2 gene-set: a stand-in for
 # the annotation pipeline's own DIAMOND step, for testing a gene set before that
@@ -37,7 +37,7 @@ ORG=$1; ASSEMBLY=$2; GENESET=$3
 # SLURM runs a copy of this file from its spool directory, where paths.sh does not exist.
 source "${SCRIPTS_DIR:?run via run_diamond_sprot.sh}/paths.sh"
 
-BASE=/n/sci/SCI-004223-SBGENOMES
+BASE=${SB_BASE:?set SB_BASE in pipeline.conf}
 QUERY=${QUERY_FASTA:-$GENOMES/$ORG/$ASSEMBLY/$GENESET/protein.aa.fa}
 DB=$BASE/db/UNIPROT_sprot/current/peptide
 

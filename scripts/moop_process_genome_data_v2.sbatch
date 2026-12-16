@@ -84,10 +84,14 @@ if [ ! -d "$SCRIPTS" ] || [ ! -d "$REPO/data_loaders" ]; then
   echo "       (expected $REPO/scripts and $REPO/data_loaders to exist)" >&2
   echo "" >&2
   echo "       sbatch takes REPO from SLURM_SUBMIT_DIR, i.e. WHERE YOU RAN sbatch." >&2
-  echo "       cd to .../moop-pipeline/config/build_and_load_db first, then submit:" >&2
+  echo "       cd to the working folder (pipeline.conf, data/, links to the code) first, then submit:" >&2
   echo "           sbatch scripts/$(basename "$0") --reload <organism>" >&2
   exit 1
 fi
+
+## Settings (pipeline.conf): paths.sh takes -c/--conf FILE off the arguments, else ./pipeline.conf in
+## the folder this was submitted from (SLURM starts the job there). Sourced before the flags below are read.
+source "$SCRIPTS/paths.sh"
 
 ## --reload / --force may be given as a FLAG, anywhere among the arguments, as well
 ## as through the MOOP_RELOAD environment variable. The array path has to use the
@@ -199,17 +203,17 @@ printf '            %s\n' "${GENESETS[@]}"
 
 ORG_DATA=$DATA/$THIS_ORG
 
-## ── Build in /scratch, not in /n/sci (user, 2026-10-29) ────────────────────────
-## Every build rewrites thousands of files and a 2 GB database, and file churn on /n/sci loads its
+## ── Build in /scratch, not in the shared file system (user, 2026-10-29) ────────────────────────
+## Every build rewrites thousands of files and a 2 GB database, and file churn on the shared file system loads its
 ## migration/backup system (the storage admins). So the organism's data/ is copied to
 ## /scratch/$USER/moop/<job>, built there, and copied back only after the build succeeded --
 ## without the temporary files and without the full EggNOG GO table (the reduced one is the one
-## loaded). A failure brings nothing back: /n/sci keeps its last good copy, and the scratch
+## loaded). A failure brings nothing back: the shared file system keeps its last good copy, and the scratch
 ## folder stays for a look. MOOP_SCRATCH=0 builds in place, as before.
 ## One build per organism at a time: two would each copy back over the other. The lock is on
-## /n/sci, where both would start from.
+## the shared file system, where both would start from.
 MOOP_SCRATCH=${MOOP_SCRATCH:-1}
-SCRATCH_EXCLUDES=(--filter='P .moop_build.lock' --filter='P .organism.lock'   # never deleted on /n/sci: a live job holds them
+SCRATCH_EXCLUDES=(--filter='P .moop_build.lock' --filter='P .organism.lock'   # never deleted on the shared file system: a live job holds them
                   --exclude='tophit.tsv' --exclude='iprscan.tsv' --exclude='*.tmp' --exclude='naming.tmp/'
                   --exclude='EggNOG2GO.eggnog.moop.tsv' --exclude='go.obo' --exclude='organism.sqlite-wal'
                   --exclude='organism.sqlite-shm' --exclude='.organism.lock' --exclude='.moop_build.lock')
@@ -229,8 +233,7 @@ if [ "$MOOP_SCRATCH" = "1" ]; then
 fi
 
 ## GENESETS holds the delivered assembly names ($GENOMES); data/ names an assembly by its
-## genome-accession (data_assembly, paths.sh), so swap it in for every path under $ORG_DATA.
-source "$SCRIPTS/paths.sh"
+## genome-accession (data_assembly, paths.sh, sourced above), so swap it in for every path under $ORG_DATA.
 for i in "${!GENESETS[@]}"; do
   IFS=$'\t' read -r asm gs <<< "${GENESETS[$i]}"
   data_asm=$(data_assembly "$THIS_ORG" "$asm") || exit 1
@@ -355,10 +358,10 @@ if [ "${MOOP_SKIP_AUDIT:-0}" != "1" ]; then
   fi
 fi
 
-## ── Scratch build: copy back to /n/sci, then remove the scratch folder ─────────
-## Only now: every gene set loaded and the audit passed. --delete makes /n/sci match the build
+## ── Scratch build: copy back to the shared file system, then remove the scratch folder ─────────
+## Only now: every gene set loaded and the audit passed. --delete makes the shared file system match the build
 ## (a file the build removed goes there too); --delete-excluded also clears the temporary files and
-## the full EggNOG GO table an in-place build left there. copy2moop below reads /n/sci.
+## the full EggNOG GO table an in-place build left there. copy2moop below reads the shared file system.
 if [ "$MOOP_SCRATCH" = "1" ]; then
   step "Copying $THIS_ORG's build back to $HOME_ORG_DATA"
   rsync -a --delete --delete-excluded "${SCRATCH_EXCLUDES[@]}" "$ORG_DATA/" "$HOME_ORG_DATA/" \

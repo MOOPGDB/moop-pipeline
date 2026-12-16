@@ -4,8 +4,8 @@
 #SBATCH --mem=48gb
 #SBATCH --time=24:00:00
 #SBATCH --partition=compute
-#SBATCH --output=/n/sci/SCI-004223-SBGENOMES/slurm_logs/diamond/%x_%A_%a.out
-#SBATCH --error=/n/sci/SCI-004223-SBGENOMES/slurm_logs/diamond/%x_%A_%a.err
+#SBATCH --output=slurm_logs/diamond/%x_%A_%a.out
+#SBATCH --error=slurm_logs/diamond/%x_%A_%a.err
 #
 # One database of a run_diamond_all.sh array: DIAMOND blastp of a gene set's clean
 # query fasta against $DB_BASE/<db>/current/peptide.dmnd, where <db> is line

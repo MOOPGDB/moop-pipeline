@@ -53,7 +53,7 @@ ANALYSIS_DIR=$ANNOTATIONS/$THIS_ORG/$ASSEMBLY/$GENE_SET
 ##      sets the pipeline has not searched that way yet
 ##   3. the annotation run's diamond/ as it is
 ## DIAMOND_SOURCE=ours skips 1.; DIAMOND_ANNOTATIONS= (empty) skips 2.
-: "${DIAMOND_ANNOTATIONS=/n/sci/SCI-004223-SBGENOMES/dev/smr_dev/moop/annotations/SBGENOMES_canonical_diamond_20261029}"
+: "${DIAMOND_ANNOTATIONS?set DIAMOND_ANNOTATIONS in pipeline.conf (empty = no canonical DIAMOND searches)}"
 : "${DIAMOND_SOURCE:=pipeline}"
 pipeline_diamond_links() {
   local src=$ANALYSIS_DIR/diamond out=$REPO/diamond_links/$THIS_ORG/$ASSEMBLY/$GENE_SET/diamond d name
@@ -541,7 +541,7 @@ make_eggnog_moop() {
   python3 "$REPO/analysis_parsers/reduce_eggnog_go.moop.py" EggNOG2GO.eggnog.moop.tsv
 }
 ## gated on the REDUCED file, the one that is loaded: a scratch build (moop_process_genome_data_v2.sbatch)
-## does not bring the full 3 GB EggNOG2GO.eggnog.moop.tsv back to /n/sci
+## does not bring the full 3 GB EggNOG2GO.eggnog.moop.tsv back to the shared file system
 has_data EggNOG2GO.eggnog.reduced.moop.tsv \
   || { echo "Building EggNOG moop files"; make_eggnog_moop; }
 
@@ -901,11 +901,11 @@ sed -i "/\t${THIS_ORG}\t${ASSEMBLY}\t${GENE_SET}\t/d" "$MISSING_LOG" 2>/dev/null
 ## Fills NAMING_ARGS; run_naming_v2 adds --isoforms and the outputs (the caller, --native).
 build_naming_args() {
   ## Per-gene-set naming inputs (human-curated names, closest species, naming species) live
-  ## in scripts/geneset_config.yaml, not here. geneset_config.pl checks the whole file: a problem in THIS gene set's entry stops the build, one in any
+  ## in geneset_config.yaml (GENESET_CONFIG, next to pipeline.conf), not here. geneset_config.pl checks the whole file: a problem in THIS gene set's entry stops the build, one in any
   ## other entry is a warning; it prints this gene set's options NUL-separated.
   local CONFIG_ARGS=()
   local REQUIRED_FILES=()
-  perl "$SCRIPTS/geneset_config.pl" "$SCRIPTS/geneset_config.yaml" "$THIS_ORG" "$ASSEMBLY" "$GENE_SET" \
+  perl "$SCRIPTS/geneset_config.pl" "$GENESET_CONFIG" "$THIS_ORG" "$ASSEMBLY" "$GENE_SET" \
     > geneset_config.args \
     || { rm -f geneset_config.args; echo "ERROR: geneset_config.yaml is invalid (above)"; exit 1; }
   mapfile -d '' -t CONFIG_ARGS < geneset_config.args
@@ -1436,7 +1436,7 @@ if $HAS_GFF; then
   if [ -s "$DATA/$THIS_ORG/organism.sqlite" ]; then
     echo "ID alignment gate"
     perl "$SCRIPTS/check_id_alignment.pl" "$THIS_ORG" "$DATA/$THIS_ORG/organism.sqlite" "$DATA_ASSEMBLY" "$GENE_SET" \
-      "$GFF_SOURCE" "$PWD" id_alignment.details.tsv "$REPO/id_alignment_exceptions.tsv" \
+      "$GFF_SOURCE" "$PWD" id_alignment.details.tsv "$ID_ALIGNMENT_EXCEPTIONS" \
       || echo "WARNING: genes.gff/FASTAs do not match organism.sqlite for $THIS_ORG [$ASSEMBLY/$GENE_SET] -- see $PWD/id_alignment.details.tsv" >&2
   fi
 
@@ -1647,7 +1647,7 @@ if [ -s features.tsv ] && [ -s geneNames.tsv ]; then
   READABLE_OMA_DB=()
   [ -d "$OMA_SRC/DB" ] && READABLE_OMA_DB=("$OMA_SRC/DB")
   READABLE_CLOSEST=()
-  if perl "$SCRIPTS/geneset_config.pl" "$SCRIPTS/geneset_config.yaml" "$THIS_ORG" "$ASSEMBLY" "$GENE_SET" > readable_config.args 2>/dev/null; then
+  if perl "$SCRIPTS/geneset_config.pl" "$GENESET_CONFIG" "$THIS_ORG" "$ASSEMBLY" "$GENE_SET" > readable_config.args 2>/dev/null; then
     mapfile -d '' -t READABLE_CONFIG < readable_config.args
     for (( i = 0; i < ${#READABLE_CONFIG[@]}; i++ )); do
       [ "${READABLE_CONFIG[$i]}" = --closest-species ] && READABLE_CLOSEST+=(--closest-species "${READABLE_CONFIG[$((i + 1))]}")

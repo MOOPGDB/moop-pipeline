@@ -3,7 +3,7 @@ use strict;
 use warnings;
 
 
-# perl /n/sci/SCI-004223-SBGENOMES/scripts/smr_dev/swissprot.pl 
+# perl /path/to/swissprot.pl 
 
 my $hits = shift;
 my $source = 'ProtNLM';

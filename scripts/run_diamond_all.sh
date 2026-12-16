@@ -26,7 +26,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/paths.sh"
 
 ## DIAMOND_DB_BASE: another tree of <db>/current/peptide.dmnd, e.g. the canonical-only databases
-## (make_canonical_peptide_dbs.sh, dev/smr_dev/moop/db_canonical)
+## (make_canonical_peptide_dbs.sh, CANONICAL_DB)
 DB_BASE=${DIAMOND_DB_BASE:-$REF_DB}
 SKIP_DBS=${SKIP_DBS-UNIPROT_trembl plasmid_db}
 ONLY_DBS=${ONLY_DBS:-}
@@ -56,6 +56,8 @@ mkdir -p "$OUT_BASE"
 DB_LIST=$OUT_BASE/.db_list.txt
 printf '%s\n' "${DBS[@]}" > "$DB_LIST"
 
+mkdir -p "${SLURM_LOG_DIR:-slurm_logs}/diamond"
 sbatch --array=1-${#DBS[@]} \
+  --output="${SLURM_LOG_DIR:-slurm_logs}/diamond/%x_%A_%a.out" --error="${SLURM_LOG_DIR:-slurm_logs}/diamond/%x_%A_%a.err" \
   --export=ALL,OUT_BASE="$OUT_BASE",QUERY_FASTA="$QUERY_FASTA",DB_BASE="$DB_BASE",DB_LIST="$DB_LIST" \
   "$SCRIPT_DIR/run_diamond_all.sbatch"

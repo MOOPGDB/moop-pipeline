@@ -17,7 +17,7 @@
 # to a single organism/assembly/geneset instead of the whole tree.
 #
 # Options:
-#   --base-dir DIR         Root directory to scan (default: /n/sci/SCI-004223-SBGENOMES/genomes/v2)
+#   --base-dir DIR         Root directory to scan (default: $GENOMES)
 #   --dry-run              Show what would be done without writing any files
 #   --force                Overwrite existing transcript2gene.txt / protein2gene.txt
 #   --skip-gtf             Do not generate GTF files
@@ -29,7 +29,7 @@ use strict;
 use warnings;
 use Getopt::Long;
 
-my $BASE_DIR            = $ENV{GENOMES} || '/n/sci/SCI-004223-SBGENOMES/genomes/v2';   # see scripts/paths.sh
+my $BASE_DIR            = $ENV{GENOMES} // '';   # scripts/paths.sh exports GENOMES (pipeline.conf)
 my $DRY_RUN             = 0;
 my $VERBOSE             = 0;
 my $FORCE               = 0;
@@ -585,7 +585,7 @@ DIR is an optional positional shorthand for --base-dir (scope the run to
 one organism/assembly/geneset instead of the whole tree).
 
 Options:
-  --base-dir DIR    Root directory to scan [default: /n/sci/SCI-004223-SBGENOMES/genomes/v2]
+  --base-dir DIR    Root directory to scan [default: $GENOMES]
   --dry-run         Show actions without writing files
   --force           Regenerate existing transcript2gene.txt / protein2gene.txt
   --skip-gtf        Do not generate GTF files

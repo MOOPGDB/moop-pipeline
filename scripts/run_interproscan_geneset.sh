@@ -23,6 +23,7 @@ ORG=${1:-}; ASSEMBLY=${2:-}; GENESET=${3:-}
 IPRSCAN_VER=5.78-109.0   # as the annotation pipeline; PANTHER 19.0 (model lengths, TreeGrafter data)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/paths.sh"      # -c/--conf, else ./pipeline.conf; exports PIPELINE_CONF for the array
 ANNOTATIONS_DIR=$(bash "$SCRIPT_DIR/pick_annotations_run.sh")
 QUERY_FASTA=$(bash "$SCRIPT_DIR/make_clean_query_fasta.sh" "$ORG" "$ASSEMBLY" "$GENESET")
 
@@ -40,7 +41,9 @@ else
   rm -rf "$TMP_DIR"
   mkdir -p "$TMP_DIR"
   echo "Submitting InterProScan array for $ORG/$ASSEMBLY/$GENESET (blocks until done)..."
-  sbatch --wait --array=1-$N_CHUNKS \
+  mkdir -p "${SLURM_LOG_DIR:-slurm_logs}/interproscan"
+  sbatch --wait --array=1-$N_CHUNKS --export=ALL \
+    --output="${SLURM_LOG_DIR:-slurm_logs}/interproscan/%x_%A_%a.out" --error="${SLURM_LOG_DIR:-slurm_logs}/interproscan/%x_%A_%a.err" \
     "$SCRIPT_DIR/run_interproscan_geneset.sbatch" "$QUERY_FASTA" "$TMP_DIR"
 fi
 

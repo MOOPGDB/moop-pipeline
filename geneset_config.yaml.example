@@ -1,0 +1,131 @@
+# geneset_config.yaml -- per-gene-set naming inputs, keyed organism > assembly > gene set
+# (the directory names under $GENOMES). Every setting is optional; a gene set not listed
+# here is named from its analysis results alone. Read by scripts/geneset_config.pl on every
+# build: a problem in the gene set being built (unknown setting, missing file, ...) stops
+# that build; a problem in any OTHER entry -- including a gene set name that does not exist,
+# i.e. a curation that would silently never apply -- is a WARNING in every build's log.
+# After editing, check the whole file:
+#   perl scripts/geneset_config.pl --check geneset_config.yaml   (source paths.sh first)
+#
+# A change here is NOT picked up by a normal build (existing names are kept). Reload the organism:
+#   MOOP_RELOAD=1 sbatch scripts/moop_process_genome_data_v2.sbatch <Organism>
+#
+# How a gene gets its name -- the first step that yields one wins. A plain name only from an
+# orthology call; "-like" for full-length similarity; a family name when the evidence stops at
+# the family; otherwise no name (better none than a wrong one). Full rules and the decision tree:
+# notes/GENE_NAMING_METHODS.md, notes/NAMING_DECISION_TREE.md.
+#   1. human_curated_gene_names   names a person assigned; used exactly as given, never checked
+#   2. the gene set's own name    RefSeq/Ensembl gene sets only; or a closest_species with
+#      use_for_names: true        its OMA 1:1 / many:1 ortholog, else its hits file -- turn on
+#                                 only after review (in Montipora it replaced ~2,200 human names)
+#   3. OMA human ortholog         1:1 and many:1 "SYM: name" ("(1 of N)" for copies); 1:many or
+#                                 many:many: the HGNC group or PANTHER family they share
+#   4. transposable element       named for its TE class
+#   5. PANTHER tree placement     one human gene on the family tree, agreeing with the closest human
+#   6. full-length human hit      >= 80% of both proteins: "SYM-like: name-like"
+#   7. Swiss-Prot, another species  best Swiss-Prot hit full-length, no close second, no human hit
+#                                 scoring higher: "name-like (species)", no symbol
+#   8. PANTHER family             "<family> family member" (>= 75% of the family model)
+#   9. InterPro domain or repeat  "<domain> domain-containing protein" (>= 50% of its model)
+#   None                          with why; a gene with no name also gets its protein features
+#                                 (SignalP 6, DeepTMHMM, DeepLoc 2 from the annotation run) and,
+#                                 with transcript_hits, whether its own transcriptome shows it expressed
+# Steps 2-9 use a name only if it is informative. A hit to another species names a gene at step 7 alone; a
+# similarity hit without coverage information is not used at all. Why each gene has its name is
+# loaded as annotation type "Gene Name Source" (accession = what the name came from).
+#
+# Closest genes are recorded separately from names, whatever step named the gene: the closest
+# human gene always, and the closest gene in each closest_species. Each goes to
+# closest_<tag>.tsv, GFF attributes closest<Tag>Id/Sym/Desc/Evidence (human: closestHGNC/
+# closestHumanSym/...), and the database, annotation type "Closest Gene", one source per species
+# and kind ("Closest human gene (HGNC)", "Closest Nematostella vectensis gene family", ...).
+#
+# Every species, human included, reports ONE closest entry per gene:
+#   - OMA gives one gene: that gene.
+#   - OMA gives a family: the member that lower evidence singles out (human: BLAST agreement,
+#     else the next tier if it lands inside the family; other species: the hits file's best
+#     hit), with "1 of N, resolved by ..." in the evidence. A gene NAMED from such a pick is
+#     "-like": the family's vagueness is kept.
+#   - nothing singles one out: the family itself -- "<HGNC group> family", "A/B-family", or
+#     "family of N genes" -- with "family of N, unresolved" and no gene id.
+#
+# closest_species -- how the closest gene is found, per gene:
+#   1. OMA: the ortholog to oma_code in this gene set's OMA run. oma_code IS the species: it
+#      is the prefix OMA uses (NEMVE000123), so there is no doubt which organism it is.
+#   2. rbh: an MMseqs2 reciprocal best hit (E <= 1e-10, >= 50% of both proteins), for genes
+#      OMA gave nothing for.
+#   3. diamond: the DIAMOND best hit, same filter.
+#   4. hits: the best E-value in a moop hits file (no coverage, so no other filter).
+#   The rbh: and diamond: directories are made by scripts/closest_species_rbh.sh and
+#   closest_species_diamond.sh (gene set proteins vs the partner's proteome); their LABEL goes
+#   in the evidence text. Descriptions of the partner's proteins come from the DIAMOND table
+#   (the FASTA titles): give diamond: too, or an RBH partner is reported by id only.
+#   The pipeline CANNOT check which organism a hits file or a partner proteome is -- listing
+#   it under this species is your statement that it is this species. The evidence says
+#   which source gave the gene, and the database score is the rank (1-4 above).
+#   Naming (use_for_names: true), after OMA: a full-length (>= 80% of both proteins) reciprocal
+#   best hit; then, for another species only, the DIAMOND best hit if IT is full-length; then
+#   the hits file. same_species copies a name only from OMA, a full-length RBH, or the hits file.
+#   The decision table (naming_decisions.tsv) gets Closest_<tag> columns, and with
+#   a Pipeline_name column (every run): the name moop's own steps give, without this species.
+#
+# Settings:
+#   human_curated_gene_names: FILE        names a person assigned (format below)
+#   transcript_hits: FILE, or a list      optional: the gene set's proteins searched against the
+#                                         species' OWN experimental transcriptome -- made by
+#                                         scripts/transcriptome_search.sh (its OUT_DIR/
+#                                         transcript_hits.tsv.gz; the LABEL in db_version.txt beside
+#                                         it is shown). Any BLAST-tabular search works (only qseqid
+#                                         ... qstart qend are read). Ids need not agree: the search
+#                                         pairs them. Several transcriptomes (a tissue, a stage,
+#                                         ...) as a list, each searched on its own with its own
+#                                         LABEL; the statement names each that has the gene:
+#                                           transcript_hits:
+#                                             - /path/gill/transcript_hits.tsv.gz
+#                                             - /path/veliger/transcript_hits.tsv.gz A gene with an ORF match (>= 95%
+#                                         identity over >= 90% of the protein) is reported as
+#                                         expressed; no match is NOT reported (a transcriptome
+#                                         samples some tissues and stages -- absence is no evidence
+#                                         a gene is not expressed). Nothing is named from it.
+#   closest_species:                      a list; at most one entry with use_for_names: true
+#     - species: Nematostella vectensis   full name; titles the database table
+#       tag: Nvec                         short; GFF attributes and file names (letters/digits)
+#       label: sea anemone                in names: "brachyury-like (sea anemone)"
+#       oma_code: NEMVE                   the species' prefix in this gene set's OMA run
+#       rbh: DIR                          optional, OUT_DIR of scripts/closest_species_rbh.sh
+#       diamond: DIR                      optional, OUT_DIR of scripts/closest_species_diamond.sh
+#       hits: FILE                        optional, moop hits file (format below)
+#       use_for_names: false              true = naming step 2 (default false)
+#       same_species: false               true = another annotation of THIS species: names
+#                                         copied as is, no "-like", no label needed
+#       copy_names: false                 with use_for_names: true, another species whose names are
+#                                         kept: no "-like", "(label)" after the description, so names
+#                                         stay aligned across species ("SMEDWI-1: Schmidtea
+#                                         mediterranea PIWI 1 (planarian)"); planarians named from S3h1
+#
+# File formats -- "moop TSV": optional "## " header lines, then 4 tab-separated columns.
+#   hits files (closest_species hits):
+#     our_id      accession       SYMBOL: description        evalue
+#     RNAseq.10187_t   XP_048579986.1   LOC5513653: major facilitator ... protein 12   1.78e-186
+#     our_id is a protein/transcript id of this gene set; the lowest E-value per gene wins.
+#     "## Annotation Source: RefSeq jaNemVect1" names the source in the evidence text.
+#     NOT a raw DIAMOND/BLAST table (qseqid sseqid stitle evalue ...); geneset_config.pl
+#     rejects one. For Swiss-Prot or Ensembl DIAMOND results, convert with
+#       perl analysis_parsers/parse_DIAMOND_to_MOOP_TSV.pl diamond_results.tsv \
+#         "Ensembl Homo sapiens" release-113 https://www.ensembl.org/ ""
+#     which writes <source>.homologs.moop.tsv in the current directory. It does NOT convert
+#     RefSeq titles (e.g. REFSEQ_nematostella_vectensis): nothing does yet.
+#   human_curated_gene_names:
+
+# Example entries (replace with your own):
+Genus_species:
+  ASSEMBLY:
+    GENE_SET:
+      human_curated_gene_names: /path/to/curated_names.moop.tsv
+      closest_species:
+        - species: Nematostella vectensis
+          tag: Nvec
+          label: sea anemone
+          oma_code: NEMVE
+          hits: /path/to/RefSeq_jaNemVect1.RBBH.moop.tsv
+          use_for_names: false

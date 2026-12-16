@@ -1,0 +1,46 @@
+name: tests
+on:
+  push:
+  pull_request:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pipeline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Perl modules (cpanfile)
+        # retried: one Ubuntu mirror outage turned nine runs red on 2026-11-11
+        run: |
+          for attempt in 1 2 3; do
+            if sudo apt-get update -qq && sudo apt-get install -y -qq libdbi-perl libdbd-sqlite3-perl liburi-perl; then exit 0; fi
+            sleep $((attempt * 15))
+          done
+          exit 1
+      # a syntax or missing-module error, in every pipeline script and module
+      - name: Perl compiles
+        run: |
+          status=0
+          while IFS= read -r -d '' f; do
+            perl -Ianalysis_parsers -c "$f" >/dev/null 2>&1 || { echo "::error file=$f::Perl does not compile"; perl -Ianalysis_parsers -c "$f" || true; status=1; }
+          done < <(find . -path ./.git -prune -o \( -name '*.pl' -o -name '*.pm' \) -print0)
+          exit $status
+      - name: Shell syntax
+        run: for f in run_all_v2.sh lib/*.sh tests/*.sh scripts/*.sh scripts/*.sbatch; do bash -n "$f"; done
+      - name: Python syntax
+        run: python3 -m py_compile scripts/*.py analysis_parsers/*.py
+      # a table assigned below the code that uses it is still EMPTY when read (broke naming 2026-09-25)
+      - name: No file-scope assignment after work
+        run: perl tests/check_perl_file_scope.pl
+      # gene naming on a tiny made-up gene set, one gene per naming rule
+      - name: Gene naming end to end
+        run: perl tests/naming_end_to_end.pl
+      - name: Settings lookup (lib/conf.sh)
+        run: bash tests/conf_test.sh
+      - name: Scripts find their settings the same way
+        run: |
+          set -e
+          ! bash scripts/list_active_genesets.sh 2>err.txt; grep -q 'no settings file' err.txt
+          printf ': "${GENOMES:=/tmp}"\n: "${ANNOTATIONS:=/tmp}"\n: "${REF_DB:=/tmp}"\n: "${REFERENCE_DATA:=/tmp}"\n: "${OMA_BASE:=/tmp}"\n: "${OMA_REFERENCE_RUN:=/tmp}"\n: "${INTERPROSCAN_DIR:=/tmp}"\n' > /tmp/t.conf
+          bash -c 'source scripts/paths.sh; echo "conf=$PIPELINE_CONF rest=$*"' _ a -c /tmp/t.conf b 2>&1 | grep -q 'conf=/tmp/t.conf rest=a b'

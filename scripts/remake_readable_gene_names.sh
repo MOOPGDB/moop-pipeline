@@ -22,7 +22,7 @@ while IFS=$'\t' read -r org asm gs; do
   [ -n "${1:-}" ] && [[ $ONLY != *" $org "* ]] && continue
   dir="$DATA/$org/$(data_assembly "$org" "$asm")/$gs"
   [ -s "$dir/features.tsv" ] && [ -s "$dir/geneNames.tsv" ] || continue
-  mapfile -d '' -t config < <(perl "$SCRIPTS/geneset_config.pl" "$SCRIPTS/geneset_config.yaml" "$org" "$asm" "$gs" 2>/dev/null)
+  mapfile -d '' -t config < <(perl "$SCRIPTS/geneset_config.pl" "$GENESET_CONFIG" "$org" "$asm" "$gs" 2>/dev/null)
   closest=()
   for (( i = 0; i < ${#config[@]}; i++ )); do
     [ "${config[$i]}" = --closest-species ] && closest+=(--closest-species "${config[$((i + 1))]}")

@@ -30,5 +30,8 @@ status_genesets.tsv
 # Retired scripts, kept on disk for reference only (2026-11-23). Not versioned.
 old/
 
-# Site paths (scripts/paths.sh reads it); paths.conf.example is the template
-paths.conf
+# Site settings and site files live in the working folder, never in git (templates: *.example)
+*.conf
+!*.conf.example
+geneset_config.yaml
+id_alignment_exceptions.tsv

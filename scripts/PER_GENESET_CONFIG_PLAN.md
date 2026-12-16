@@ -37,9 +37,9 @@ bash associative arrays, hand-edited directly in the script, keyed by the exact
 `Organism/Assembly/GeneSet` triple:
 
 ```bash
-BEST_MAPPING["Nematostella_vectensis/GCA_033964005.1/NV2"]="/n/sci/.../RefSeq_jaNemVect1.RBBH.moop.tsv"
-BEST_MAPPING["Chamaeleo_calyptratus/CCA3/MENDER_20260701"]="/n/sci/.../apollo_moop.tsv"
-NEXT_BEST_MAPPING["Montipora_capitata/HIv3/HIv3_geneset"]="/n/sci/.../RefSeq_jaNemVect1.RBBH.moop.tsv"
+BEST_MAPPING["Nematostella_vectensis/GCA_033964005.1/NV2"]="/path/to/.../RefSeq_jaNemVect1.RBBH.moop.tsv"
+BEST_MAPPING["Chamaeleo_calyptratus/CCA3/MENDER_20260701"]="/path/to/.../apollo_moop.tsv"
+NEXT_BEST_MAPPING["Montipora_capitata/HIv3/HIv3_geneset"]="/path/to/.../RefSeq_jaNemVect1.RBBH.moop.tsv"
 ```
 
 Three priority slots (`BEST_MAPPING` above OMA/RBBH/Swiss-Prot, `BEST_MAPPING_2` right
@@ -52,7 +52,7 @@ file with, say, a "last verified" field.
 absolute path, not even per-organism:
 
 ```bash
-OMA_BASE="/n/sci/SCI-004223-SBGENOMES/dev/smr_dev/OMA_v2"
+OMA_BASE="/path/to/OMA_v2"
 OMA_DIR="$OMA_BASE/$THIS_ORG/$ASSEMBLY/$GENE_SET"
 ```
 
@@ -161,7 +161,7 @@ that the OMA slot itself needs to be configurable beyond that.
 config, and has already been removed from `process_one_geneset.sh` (dead code — it
 had exactly one example and it was commented out and stale).** Checked the OMA discovery block
 (`process_one_geneset.sh:354-426`) against what's actually on disk under `OMA_BASE`
-(`/n/sci/SCI-004223-SBGENOMES/dev/smr_dev/OMA_v2`): only 3 gene sets have output there
+(`/path/to/OMA_v2`): only 3 gene sets have output there
 today (`Chamaeleo_calyptratus/CCA3/MENDER_20260701`, `Danio_malabaricus/assembly_2025/
 geneset_1`, `.../geneset_2`), and Chamaeleo's `Output` symlink resolves to a real,
 populated OMA run. That's why `BEST_MAPPING_2`'s one-ever example (a stale, commented-
@@ -199,13 +199,13 @@ Nematostella_vectensis:
   GCA_033964005.1:
     NV2:
       # Real -- migrated straight from BEST_MAPPING in process_one_geneset.sh today.
-      best_mapping: /n/sci/SCI-003939-SBNVEC/genomes/Nvec200/aligned/tcs_v2/analysis/rbbh_2026_02_09/jaNemVect1/RefSeq_jaNemVect1.RBBH.moop.tsv
+      best_mapping: /path/to/genomes/Nvec200/aligned/tcs_v2/analysis/rbbh_2026_02_09/jaNemVect1/RefSeq_jaNemVect1.RBBH.moop.tsv
 
 Chamaeleo_calyptratus:
   CCA3:
     MENDER_20260701:
       # Real -- migrated from BEST_MAPPING.
-      best_mapping: /n/sci/SCI-004219-SBCHAMELEO/Chamaeleo_calyptratus/genomes/CCA3-ref/analysis/apollo_moop.tsv
+      best_mapping: /path/to/Chamaeleo_calyptratus/genomes/CCA3-ref/analysis/apollo_moop.tsv
 
     # --- Everything below this line is ILLUSTRATIVE ONLY: made-up gene set name
     # and a made-up path, just to show the shape of a field nobody has used yet. ---
@@ -223,7 +223,7 @@ Montipora_capitata:
     HIv3_geneset:
       # Real -- migrated from NEXT_BEST_MAPPING (lower priority than best_mapping,
       # still above Swiss-Prot/PANTHER).
-      next_best_mapping: /n/sci/SCI-004111-SBCORAL/Montipora_capitata/genomes/Montipora_capitata_HIv3/analysis/RBBH/RefSeq_jaNemVect1.RBBH.moop.tsv
+      next_best_mapping: /path/to/Montipora_capitata/genomes/Montipora_capitata_HIv3/analysis/RBBH/RefSeq_jaNemVect1.RBBH.moop.tsv
 
 # --- ILLUSTRATIVE: nobody has asked for this yet, just showing the shape ---
 Petromyzon_marinus:

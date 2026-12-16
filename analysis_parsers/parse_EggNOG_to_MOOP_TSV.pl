@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Data::Dumper;
 
-#perl /n/sci/SCI-004223-SBGENOMES/dev/smr_dev/eggnog.pl ../analysis/eggnog_mapper/*.emapper.annotations
+#perl /path/to/eggnog.pl ../analysis/eggnog_mapper/*.emapper.annotations
 
 my $eggnog_tsv = shift;
 my %annot;

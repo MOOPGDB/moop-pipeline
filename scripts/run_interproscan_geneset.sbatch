@@ -4,8 +4,8 @@
 #SBATCH --mem=24gb
 #SBATCH --time=12:00:00
 #SBATCH --partition=compute
-#SBATCH --output=/n/sci/SCI-004223-SBGENOMES/slurm_logs/interproscan/%x_%A_%a.out
-#SBATCH --error=/n/sci/SCI-004223-SBGENOMES/slurm_logs/interproscan/%x_%A_%a.err
+#SBATCH --output=slurm_logs/interproscan/%x_%A_%a.out
+#SBATCH --error=slurm_logs/interproscan/%x_%A_%a.err
 #
 # One chunk of an InterProScan run for an arbitrary protein FASTA. Meant to
 # be submitted as an array job by run_interproscan_geneset.sh, which also
@@ -13,10 +13,14 @@
 #
 # Usage: sbatch --array=1-100 run_interproscan_geneset.sbatch <query_fasta> <tmp_dir>
 
-IPRSCAN_VER=5.78-109.0   # as the annotation pipeline; PANTHER 19.0 (model lengths, TreeGrafter data)
-BASE=/n/sci/SCI-004223-SBGENOMES
-IPRSCAN=$BASE/src/interproscan/interproscan-${IPRSCAN_VER}/interproscan.sh
-FASTA2CHUNKS=$BASE/repos/pipeline_v1/accessory/fasta2chunks   # was $BASE/pipeline/accessory (moved)
+## Settings: pipeline.conf, named by $PIPELINE_CONF (run_interproscan_geneset.sh exports it; SLURM runs a
+## copy of this file, so paths.sh cannot be found from here). INTERPROSCAN_DIR = the install the annotation
+## pipeline used (5.78-109.0, PANTHER 19.0): INTERPROSCAN_RUN_DIR, else INTERPROSCAN_DIR; FASTA2CHUNKS and
+## INTERPROSCAN_JAVA_HOME too.
+# shellcheck disable=SC1090
+source "${PIPELINE_CONF:?run via run_interproscan_geneset.sh}"
+IPRSCAN=${INTERPROSCAN_RUN_DIR:-${INTERPROSCAN_DIR:?set INTERPROSCAN_DIR in pipeline.conf}}/interproscan.sh
+FASTA2CHUNKS=${FASTA2CHUNKS:?set FASTA2CHUNKS in pipeline.conf}
 
 QUERY_FASTA=$1
 TMP_DIR=$2
@@ -29,8 +33,12 @@ mkdir -p "$TMP_DIR/out_${SLURM_ARRAY_TASK_ID}_of_${SLURM_ARRAY_TASK_MAX}"
 
 ml simr python perl
 export PATH
-PATH=$(echo "$PATH" | awk -F':' '{ for (i = 1; i <= NF; i++) { print $i } }' | grep -v sm2699 | awk '{printf "%s:", $0}')
-export JAVA_HOME=$BASE/src/jdk-21.0.2
+## INTERPROSCAN_PATH_EXCLUDE (pipeline.conf, optional): a pattern; PATH entries matching it are dropped
+## (another install's tools that would shadow InterProScan's own)
+if [ -n "${INTERPROSCAN_PATH_EXCLUDE:-}" ]; then
+  PATH=$(echo "$PATH" | awk -F':' '{ for (i = 1; i <= NF; i++) { print $i } }' | grep -v -- "$INTERPROSCAN_PATH_EXCLUDE" | awk '{printf "%s:", $0}')
+fi
+export JAVA_HOME=${INTERPROSCAN_JAVA_HOME:?set INTERPROSCAN_JAVA_HOME in pipeline.conf}
 export PATH=$PATH:$JAVA_HOME/bin
 
 FASTA_CHUNK_FILE=$TMP_DIR/in_fasta_chunks/${SLURM_ARRAY_TASK_ID}_of_${SLURM_ARRAY_TASK_MAX}.faa

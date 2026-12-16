@@ -20,11 +20,11 @@
 ## A database with no isoforms to remove (Ensembl Bacteria, ENS_escherichia_coli) is copied whole.
 ##
 ## Usage: bash make_canonical_peptide_dbs.sh [db ...]      (default: every ENS_* database in $REF_DB)
-##   OUT=... to write elsewhere (default dev/smr_dev/moop/db_canonical)
+##   OUT=... to write elsewhere (default CANONICAL_DB in pipeline.conf)
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/paths.sh"
-OUT=${OUT:-/n/sci/SCI-004223-SBGENOMES/dev/smr_dev/moop/db_canonical}
+OUT=${OUT:-${CANONICAL_DB:?set CANONICAL_DB in pipeline.conf}}
 DOWNLOADS=$OUT/_downloads
 mkdir -p "$DOWNLOADS"
 module purge >/dev/null 2>&1 || true

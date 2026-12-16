@@ -3,9 +3,9 @@ use strict;
 use warnings;
 use Data::Dumper;
 
-#perl /n/sci/SCI-004223-SBGENOMES/scripts/smr_dev/oma_ortho.pl /n/sci/SCI-004106-SBBATS/genomes/Aeorestes_cinereus/analysis/helixer/ortholog_table/orthologs.HUMAN.MYOLU.PTEVA.txt
+#perl /path/to/oma_ortho.pl /path/to/genomes/Aeorestes_cinereus/analysis/helixer/ortholog_table/orthologs.HUMAN.MYOLU.PTEVA.txt
 
-#perl /n/sci/SCI-004223-SBGENOMES/scripts/smr_dev/oma_ortho.pl /n/sci/SCI-004106-SBBATS/genomes/Anoura_caudifer/analysis/helixer/ortholog_table/orthologs.HUMAN.MYOLU.PTEVA.txt
+#perl /path/to/oma_ortho.pl /path/to/genomes/Anoura_caudifer/analysis/helixer/ortholog_table/orthologs.HUMAN.MYOLU.PTEVA.txt
 
 
 my $iprscan_tsv = shift;

@@ -1,0 +1,45 @@
+# Settings for the MOOP pipeline (bash). Copy to pipeline.conf in your working folder (the folder with
+# data/ and the links to this repository's code) and edit. Every script takes -c FILE / --conf FILE,
+# else reads ./pipeline.conf (scripts/paths.sh). ':=' assigns only when unset, so an environment
+# variable still wins:  GENOMES=/other ./run_all_v2.sh
+
+# Genome datastore: <organism>/<assembly>/<geneset>/{genes.gff,protein.aa.fa,metadata.yaml,...}
+: "${GENOMES:=/path/to/genomes/v2}"
+# Annotation runs (InterProScan, eggNOG, DIAMOND, ...): <organism>/<assembly>/<geneset>/
+: "${ANNOTATIONS:=/path/to/annotations/v2}"
+# Reference protein databases: ENS_<species>/current/*.pep.all.fa.gz, UNIPROT_sprot/, ...
+: "${REF_DB:=/path/to/db}"
+# What gene naming downloads itself (hgnc/, ensembl_compara/, uniprot/, ncbi_taxonomy/)
+: "${REFERENCE_DATA:=/path/to/reference_data}"
+# OMA runs: <organism>/<assembly>/<geneset>/ with Output/, DB/, mapGO/go.tsv, parameters.drw
+: "${OMA_BASE:=/path/to/oma}"
+# The default OMA template's reference run (gene sets that ARE a reference genome use it)
+: "${OMA_REFERENCE_RUN:=$OMA_BASE/reference_runs/BRAFL_CALMI_CAPTE_DROME_HUMAN_LEPOC_LOTGI_MONBE_MOUSE_NEMVE}"
+# The InterProScan install the annotations came from (gene naming reads its data/panther/)
+: "${INTERPROSCAN_DIR:=/path/to/interproscan-5.78-109.0}"
+
+# --- defaults of single scripts (each can still be overridden in the environment) ---
+# Genomes project root: the parent of the genomes/annotations/db trees (scripts that build query FASTAs)
+: "${SB_BASE:=/path/to/project}"
+# DIAMOND searches of every gene set against the canonical reference proteomes (process_one_geneset.sh)
+: "${DIAMOND_ANNOTATIONS:=/path/to/annotations/canonical_diamond}"
+# Where make_canonical_peptide_dbs.sh writes the one-protein-per-gene reference databases
+: "${CANONICAL_DB:=/path/to/db_canonical}"
+# Annotation runs folder picked by pick_annotations_run.sh
+: "${ANNOTATIONS_BASE:=/path/to/annotations}"
+# Slurm logs of the DIAMOND / InterProScan array jobs (relative = under the folder you submit from)
+: "${SLURM_LOG_DIR:=slurm_logs}"
+# InterProScan runs (run_interproscan_geneset.sbatch): the install to run (default INTERPROSCAN_DIR),
+# its Java, and fasta2chunks (splits a FASTA into array chunks)
+: "${INTERPROSCAN_RUN_DIR:=}"
+: "${INTERPROSCAN_JAVA_HOME:=/path/to/jdk-21}"
+: "${FASTA2CHUNKS:=/path/to/fasta2chunks}"
+# optional: a pattern; PATH entries matching it are dropped before InterProScan runs
+: "${INTERPROSCAN_PATH_EXCLUDE:=}"
+# The MOOP site copy2moop_v2.sh sends to: ssh host and its organisms folder
+: "${MOOP_REMOTE:=moop-host}"
+: "${MOOP_REMOTE_ROOT:=/path/to/moop/organisms}"
+# The two site files, default next to this file: per-gene-set naming inputs (template
+# geneset_config.yaml.example) and allowed ID differences (template id_alignment_exceptions.tsv.example)
+: "${GENESET_CONFIG:=}"
+: "${ID_ALIGNMENT_EXCEPTIONS:=}"

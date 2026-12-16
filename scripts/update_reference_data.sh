@@ -6,7 +6,7 @@
 #   bash scripts/update_reference_data.sh hgnc panther_trees   only these steps
 #       (compara hgnc taxonomy uniprot human_domains interpro panther pfam panther_trees)
 #
-# Writes only under $REFERENCE_DATA (paths.sh; dev/smr_dev/moop); $REF_DB is only read.
+# Writes only under $REFERENCE_DATA (pipeline.conf); $REF_DB is only read.
 #
 #   ensembl_compara/release-<N>/homo_sapiens.orthologs.tsv.gz
 #       Ensembl Compara protein orthologs of human, all species, for every Ensembl release used

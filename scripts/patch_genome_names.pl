@@ -44,7 +44,7 @@ sub main {
         else                                     { push @only, $arg }
     }
 
-    my $GENOMES = $ENV{GENOMES} // '/n/sci/SCI-004223-SBGENOMES/genomes/v2';
+    my $GENOMES = $ENV{GENOMES} or die "GENOMES is not set (source scripts/paths.sh, which reads pipeline.conf)\n";
     ## data/ comes from REPO, else the current directory -- NOT from $Bin: scripts/ is a symlink into the
     ## git checkout and FindBin resolves it, which walks out of the v2 tree (same trap as copy2moop_v2.sh).
     my $REPO    = $ENV{REPO} // '.';

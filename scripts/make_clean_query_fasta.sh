@@ -24,7 +24,7 @@ ORG=${1:-}; ASSEMBLY=${2:-}; GENESET=${3:-}
 [ -n "$GENESET" ] || { echo "Usage: $0 <organism> <assembly> <geneset>" >&2; exit 1; }
 
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
-BASE=/n/sci/SCI-004223-SBGENOMES
+BASE=${SB_BASE:?set SB_BASE in pipeline.conf}
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 RAW_FASTA=$GENOMES/$ORG/$ASSEMBLY/$GENESET/protein.aa.fa

@@ -1,6 +1,61 @@
-# MOOP Build and Load DB
+# moop-pipeline
 
-Scripts for building and loading MOOP organism databases.
+Builds and loads MOOP organism databases (`organism.sqlite` and the files beside it) from a genome
+datastore and its annotation runs, names the genes, and ships each gene set to the MOOP site
+(`copy2moop_v2.sh`).
+
+This is part of MOOP. The code is here; the settings and site files live in a working folder.
+
+## Where this fits in MOOP
+
+<!-- The same table is in every MOOP tool repo; keep them in step. -->
+moop-pipeline builds each gene set (`organism.sqlite` and its files) and ships it to the site with copy2moop.
+
+| Repo | Needs moop-pipeline results | moop-pipeline uses its results | Run it |
+|---|---|---|---|
+| moop-oma | — | ✓ names (human orthologs) and GO terms | before the gene set is built |
+| moop-rosettastone | ✓ gene sets, names, organism.sqlite (MOOP mode) | ✓ crosswalk.sqlite, shipped by copy2moop | after all of an organism's gene sets are built |
+| moop-orthofinder | ✓ organism.sqlite and protein.aa.fa of the clade's gene sets | ✓ homologs.sqlite per clade, shipped by copy2moop | after the clade's gene sets are built |
+| moop-expression | ✓ the built gene set | ✓ expression bundles, shipped by copy2moop | after the gene set is built |
+| moop-orgdb | ✓ features.tsv and the GO files | — (not shipped) | after the gene set is built |
+
+✓ = yes, — = no. moop-oma also calls moop-pipeline's `find_reference_genome.pl` (`MOOP_PIPELINE` in `oma.conf`).
+
+## Working folder and settings
+
+The scripts run from a **working folder** that holds the build output and the site's files, with links
+to this repository's code:
+
+```
+my_build/                      the working folder
+├── pipeline.conf              settings (template: pipeline.conf.example)
+├── geneset_config.yaml        per-gene-set naming inputs (template: geneset_config.yaml.example)
+├── id_alignment_exceptions.tsv  allowed ID differences (template: id_alignment_exceptions.tsv.example)
+├── data/                      what the build writes: <organism>/<assembly>/<gene_set>/
+├── slurm_logs/  runs/         job logs, per-run task lists
+├── run_all_v2.sh -> <repo>/run_all_v2.sh
+├── scripts -> <repo>/scripts
+├── analysis_parsers -> <repo>/analysis_parsers
+├── data_loaders -> <repo>/data_loaders
+└── lib -> <repo>/lib
+```
+
+```bash
+R=/path/to/moop-pipeline
+mkdir my_build && cd my_build
+for l in run_all_v2.sh scripts analysis_parsers data_loaders lib; do
+  ln -s $R/$l $l
+done
+cp $R/pipeline.conf.example pipeline.conf          # fill in the paths
+cp $R/geneset_config.yaml.example geneset_config.yaml
+cp $R/id_alignment_exceptions.tsv.example id_alignment_exceptions.tsv
+```
+
+Every script finds its settings the same way (as in every MOOP tool repo, `lib/conf.sh`, via
+`scripts/paths.sh`): `-c FILE` or `--conf FILE` on its command line, else the file of the pipeline script
+that started it, else `./pipeline.conf` in the folder you run (or submit) from. The path used is printed
+as `config: <path>`. `geneset_config.yaml` and `id_alignment_exceptions.tsv` are read from the folder of
+`pipeline.conf` unless it names them (`GENESET_CONFIG`, `ID_ALIGNMENT_EXCEPTIONS`).
 
 ## Data hierarchy
 
@@ -15,8 +70,8 @@ organisms/{organism}/{assembly}/{gene_set}/
 | Directory | Portable? | Notes |
 |---|---|---|
 | `data_loaders/` | **Yes — generic** | Schema, FTS builder, and the two loaders. Any MOOP deployment needs these to build a database. No site-specific paths. |
-| `scripts/` | **Mostly NOT — examples** | SLURM orchestration, per-analysis prep, FASTA renamers. The `rename_*_fasta.pl` and `make_t2g_from_fasta.pl` scripts are generic; everything else assumes SIMR's cluster (`#SBATCH`, `module load`, `/home/smr/sciproj/...`, the `copy2moop` host). |
-| `analysis_parsers/` | **Partly — examples** | Converters from analysis output to MOOP TSV. The parsing logic is reusable, but most carry hardcoded reference-database paths and versions. |
+| `scripts/` | **Mostly NOT — examples** | SLURM orchestration, per-analysis prep, FASTA renamers. The `rename_*_fasta.pl` and `make_t2g_from_fasta.pl` scripts are generic; everything else assumes a Slurm cluster with environment modules (`#SBATCH`, `module load`); site paths and the MOOP host come from `pipeline.conf`. |
+| `analysis_parsers/` | **Partly — examples** | Converters from analysis output to MOOP TSV. The parsing logic is reusable; some carry reference-database versions. |
 
 Anything under `scripts/` or `analysis_parsers/` that hardcodes a path is here for
 **version history and as a worked example**, not for reuse as-is. `data_loaders/` is the

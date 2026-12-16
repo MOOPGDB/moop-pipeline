@@ -12,7 +12,8 @@
 
 set -euo pipefail
 
-ANNOTATIONS_BASE=/n/sci/SCI-004223-SBGENOMES/dev/smr_dev/moop/annotations
+source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
+ANNOTATIONS_BASE=${ANNOTATIONS_BASE:?set ANNOTATIONS_BASE in pipeline.conf}
 
 mapfile -t RUNS < <(ls -1dt "$ANNOTATIONS_BASE"/SBGENOMES_* 2>/dev/null)
 
