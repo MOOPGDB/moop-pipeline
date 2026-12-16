@@ -243,6 +243,13 @@ from both.
 `scripts/check_fts_sql.sh`, which compares the two (`FTS_SQL_URL` in `pipeline.conf`) and stops the job when they
 differ or the site's copy cannot be fetched; `FTS_CHECK=0` skips it on purpose. CI runs the same check on every push.
 
+The schema (`data_loaders/create_schema_sqlite.sql`) is ours, but the site reads many of its columns. Web lists
+them in the site's `scripts/sql/site_columns.tsv`, generated from the site code; that list is the contract.
+Every organism job, and CI on every push, runs `scripts/check_site_columns.pl` (`SITE_COLUMNS_URL` in
+`pipeline.conf`), which stops when the schema lacks a listed column; if the list cannot be fetched it only warns.
+Columns not on the list are ours to change. A listed column is renamed or removed only after web has changed
+the site and dropped it from the list; a new column goes into our schema first, then the site uses it.
+
 Steps 4 and 5 rewrite the whole organism database, so running them per gene set did the
 same work N times over an ever-growing file — three full FTS rebuilds and three
 `VACUUM`s for a 1.8 GB, 3-gene-set organism. Keep them at the organism level.

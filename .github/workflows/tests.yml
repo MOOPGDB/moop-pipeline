@@ -45,6 +45,16 @@ jobs:
       # the real schema + the real search SQL build the index the site reads
       - name: Search index builds on our schema
         run: perl tests/fts_index_test.pl
+      - name: Site columns check (scripts/check_site_columns.pl)
+        run: bash tests/check_site_columns_test.sh
+      # the site's list is the contract: a missing column fails; an unreachable list only warns
+      - name: Schema has every column the MOOP site reads
+        env:
+          SITE_COLUMNS_URL: https://raw.githubusercontent.com/MOOPGDB/moop/main/scripts/sql/site_columns.tsv
+        run: |
+          status=0; perl scripts/check_site_columns.pl || status=$?
+          if [ $status -eq 2 ]; then echo "::warning title=Site columns list::could not fetch $SITE_COLUMNS_URL; schema not checked"; exit 0; fi
+          exit $status
       - name: Settings lookup (lib/conf.sh)
         run: bash tests/conf_test.sh
       - name: Scripts find their settings the same way

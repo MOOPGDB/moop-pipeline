@@ -98,6 +98,13 @@ source "$SCRIPTS/paths.sh"
 FTS_SQL_URL="${FTS_SQL_URL:-}" FTS_CHECK="${FTS_CHECK:-1}" \
   bash "$SCRIPTS/check_fts_sql.sh" "$REPO/data_loaders/build_fts_index.sql" || exit 1
 
+## The schema must have every column the site reads (scripts/check_site_columns.pl). Exit 1 = a listed
+## column is missing: stop. Exit 2 = the list could not be fetched: warned, carry on (agreed with web).
+SITE_COLUMNS_URL="${SITE_COLUMNS_URL:-}" SITE_COLUMNS_CHECK="${SITE_COLUMNS_CHECK:-1}" \
+  perl "$SCRIPTS/check_site_columns.pl" "$REPO/data_loaders/create_schema_sqlite.sql"
+site_columns_status=$?
+[ "$site_columns_status" -eq 0 ] || [ "$site_columns_status" -eq 2 ] || exit 1
+
 ## --reload / --force may be given as a FLAG, anywhere among the arguments, as well
 ## as through the MOOP_RELOAD environment variable. The array path has to use the
 ## environment (run_all_v2.sh passes it via sbatch --export), but a hand-run should
