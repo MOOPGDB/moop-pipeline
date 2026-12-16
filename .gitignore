@@ -29,3 +29,6 @@ status_genesets.tsv
 
 # Retired scripts, kept on disk for reference only (2026-11-23). Not versioned.
 old/
+
+# Site paths (scripts/paths.sh reads it); paths.conf.example is the template
+paths.conf

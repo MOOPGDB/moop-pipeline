@@ -1,5 +1,5 @@
 #!/bin/bash
-# The one place the data trees are named. Source this; do not re-declare them.
+# The one place the data trees are named (values in ../paths.conf). Source this; do not re-declare them.
 #
 #   source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 #
@@ -20,7 +20,7 @@
 #   GENOMES=/some/other/tree bash run_all_v2.sh --reload
 #
 # ANNOTATIONS carries a DATE. When the analysis is regenerated under a new name,
-# change it HERE, once.
+# change it in paths.conf, once.
 #
 # REF_DB is the reference-database tree ($REF_DB/ENS_<species>/current/*.pep.all.fa.gz,
 # $REF_DB/UNIPROT_sprot/..., etc).
@@ -34,13 +34,23 @@
 # PANTHER's HMM lengths from its data/panther/ (update_reference_data.sh), which must be the
 # PANTHER release the gene sets' InterProScan results came from.
 
-: "${GENOMES:=/n/sci/SCI-004223-SBGENOMES/genomes/v2}"
-: "${ANNOTATIONS:=/n/sci/SCI-004223-SBGENOMES/annotations/v2}"
-: "${REF_DB:=/n/sci/SCI-004223-SBGENOMES/db}"
-: "${REFERENCE_DATA:=/n/sci/SCI-004223-SBGENOMES/dev/smr_dev/moop}"
-: "${OMA_BASE:=/n/sci/SCI-004223-SBGENOMES/dev/smr_dev/OMA_v2}"
-: "${OMA_REFERENCE_RUN:=$OMA_BASE/OMA_TEMPLATE_RUNS/BRAFL_CALMI_CAPTE_DROME_HUMAN_LEPOC_LOTGI_MONBE_MOUSE_NEMVE/reference_run}"
-: "${INTERPROSCAN_DIR:=/n/projects/sm2699/SBG_v4/src/interproscan/interproscan-5.78-109.0}"
+## The paths themselves are in paths.conf (git-ignored; template: paths.conf.example), one level up
+## from this file, or in the file named by $PATHS_CONF. Its ':=' lines assign only when unset, so an
+## environment override still wins. Without it, stop here: unset paths make inputs look absent.
+PATHS_CONF=${PATHS_CONF:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/paths.conf}
+if [ ! -r "$PATHS_CONF" ]; then
+  echo "ERROR: no settings file $PATHS_CONF (copy paths.conf.example to paths.conf and edit)" >&2
+  if [[ $- == *i* ]]; then return 1; else exit 1; fi
+fi
+# shellcheck disable=SC1090
+source "$PATHS_CONF"
+for _paths_var in GENOMES ANNOTATIONS REF_DB REFERENCE_DATA OMA_BASE OMA_REFERENCE_RUN INTERPROSCAN_DIR; do
+  if [ -z "${!_paths_var:-}" ]; then
+    echo "ERROR: $PATHS_CONF does not set $_paths_var" >&2
+    if [[ $- == *i* ]]; then return 1; else exit 1; fi
+  fi
+done
+unset _paths_var
 
 export GENOMES ANNOTATIONS REF_DB REFERENCE_DATA OMA_BASE OMA_REFERENCE_RUN INTERPROSCAN_DIR
 
