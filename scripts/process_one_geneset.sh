@@ -396,9 +396,10 @@ ensure_organism_json() {
     && mv organism.json "$file"
 }
 
-## log missing input files before doing any work. One log per day, like copy2moop_<date>.log, and
+## log missing input files before doing any work. One log per day in logs/, like logs/copy2moop_<date>.log, and
 ## each line carries its run time and gene set, so a stale entry is never read as current.
-MISSING_LOG="$REPO/missing_files_$(date +%Y%m%d).log"
+mkdir -p "$REPO/logs"
+MISSING_LOG="$REPO/logs/missing_files_$(date +%Y%m%d).log"
 log_missing() {
   printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$THIS_ORG" "$ASSEMBLY" "$GENE_SET" "$1" >> "$MISSING_LOG"
 }

@@ -87,7 +87,9 @@ done
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 DATA=$REPO/data
-LOGFILE=$REPO/copy2moop_$(date +%Y%m%d).log
+## daily ship log in the working folder's logs/ (what went live, when)
+mkdir -p "$REPO/logs"
+LOGFILE=$REPO/logs/copy2moop_$(date +%Y%m%d).log
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S')  $*" | tee -a "$LOGFILE"; }
 ## Same thing on stderr, for anything that runs inside $( ). log() writes to stdout,

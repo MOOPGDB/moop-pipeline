@@ -32,7 +32,9 @@ my_build/                      the working folder
 ├── geneset_config.yaml        per-gene-set naming inputs (template: geneset_config.yaml.example)
 ├── id_alignment_exceptions.tsv  allowed ID differences (template: id_alignment_exceptions.tsv.example)
 ├── data/                      what the build writes: <organism>/<assembly>/<gene_set>/
+├── logs/                      daily logs: copy2moop_<date>.log (what was shipped), missing_files_<date>.log
 ├── slurm_logs/  runs/         job logs, per-run task lists
+├── diamond_links/            links to each gene set's DIAMOND results (made by the build)
 ├── run_all_v2.sh -> <repo>/run_all_v2.sh
 ├── scripts -> <repo>/scripts
 ├── analysis_parsers -> <repo>/analysis_parsers
@@ -187,11 +189,9 @@ correct rows, keep all the bogus ones, and report success.
 - `scripts/list_active_genesets.sh` — **the** definition of "which genesets are
   active". `run_all_v2.sh` and `scripts/check_status.sh` both call it; it prints to
   stdout and writes no file, so it cannot disturb a run in flight
-- `active_genesets.tsv` — human-readable snapshot of what was active at the last
-  submission. **Nothing reads it.** The SLURM array indexes into a frozen per-run copy
-  under `runs/`, because a task finds its work by line number and the list therefore
-  has to stay byte-identical for the whole life of the array — which a status check
-  rewriting the same path used to break
+- `runs/genesets.<id>.tsv` — the frozen gene-set list of each `run_all_v2.sh` submission. The SLURM
+  array finds its work by line number in it, so it never changes while the array runs. For the current
+  list run `bash scripts/list_active_genesets.sh` (no file is kept; `active_genesets.tsv` is no longer written)
 - `scripts/setup_new_moopdb_and_load_data.sh` — creates the SQLite DB and loads a gene
   set plus its annotations. Gates annotation loading on features actually existing.
   Never drops the database — invalidation belongs to the organism-level job

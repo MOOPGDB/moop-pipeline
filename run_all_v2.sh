@@ -88,8 +88,8 @@ bash "$REPO/scripts/update_reference_data.sh" \
 # run_all_v2.sh invocations collided the same way.
 #
 # So: snapshot to a unique file per submission, hand THAT to the array, and never
-# write it again. active_genesets.tsv is still refreshed as the human-readable
-# "what is active right now" list the README describes, but nothing reads it.
+# write it again. (The old human-readable copy, active_genesets.tsv, is no longer
+# written: nothing read it; bash scripts/list_active_genesets.sh prints the same list.)
 mkdir -p runs
 RUN_ID="$(date +%Y%m%dT%H%M%S)-$$"
 GENESETS_FILE="$REPO/runs/genesets.$RUN_ID.tsv"
@@ -97,7 +97,6 @@ ORGANISMS_FILE="$REPO/runs/organisms.$RUN_ID.tsv"
 
 bash "$REPO/scripts/list_active_genesets.sh" > "$GENESETS_FILE" || exit 1
 cut -f1 "$GENESETS_FILE" | sort -u > "$ORGANISMS_FILE"
-cp "$GENESETS_FILE" "$REPO/active_genesets.tsv"
 
 NGS=$(wc -l < "$GENESETS_FILE")
 N=$(wc -l < "$ORGANISMS_FILE")
