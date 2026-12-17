@@ -5,6 +5,14 @@ use FindBin qw($RealBin);
 use Data::Dumper;
 
 # perl parse_InterProScan_to_MOOP_TSV.pl <iprscan.tsv> <version>   (run by process_one_geneset.sh)
+#
+# Reads InterProScan 5 and 6 TSV. Both have the same 15 columns; v6 renamed several member
+# databases (column 4). Those are mapped back to the v5 names below, so a source keeps ONE name on
+# the site whichever version made it ("InterProScan (Gene3D)", not also "InterProScan (CATH-Gene3D)").
+# v6 also writes the analysis name in column 10 (v5: T) and pathways without a space; neither
+# column is read here. Names: https://interproscan6.readthedocs.io/stable/interproscan5/
+# InterProScan writes no header line; a file may have one added (the annotation pipeline's does),
+# so the first line is skipped only when it IS a header (no number in the length column).
 
 
 my $iprscan_tsv = shift;
@@ -16,6 +24,16 @@ my $version = shift;
 my %annot;
 # repeat hits of one accession in a protein keep the best score: the lowest E-value, except ProSite and HAMAP
 # profiles, whose score is a normalised score where higher is better; a score that is no number ('-') yields
+my %V6_TO_V5_ANALYSIS = (
+  'CATH-Gene3D'      => 'Gene3D',
+  'CATH-FunFam'      => 'FunFam',
+  'MobiDB-lite'      => 'MobiDBLite',
+  'COILS'            => 'Coils',
+  'PROSITE profiles' => 'ProSiteProfiles',
+  'PROSITE patterns' => 'ProSitePatterns',
+  'NCBIFAM'          => 'NCBIfam',
+  'HAMAP'            => 'Hamap',
+);
 my %HIGHER_IS_BETTER = (ProSiteProfiles => 1, Hamap => 1);   # profile scores; the others are E-values
 sub keep_match {
   my ($analysis, $protein, $accession, $desc, $score) = @_;
@@ -52,15 +70,19 @@ my $date = `date '+%Y-%m-%d' -r $iprscan_tsv`;
 $date =~ s/\s+//g;
 
 open TSV, $iprscan_tsv or die "Can't open oma iprscan file:$iprscan_tsv $!\n";
-<TSV>;
 while (my $line = <TSV>){
   chomp $line;
+  $line =~ s/\r\z//;
+  # a header line (added by some pipelines; InterProScan writes none): no number in column 3
+  next if $. == 1 and (split /\t/, $line)[2] !~ /^\d+$/;
   #seq_id  protein_md5 protein_length  analysis  signature_id  signature_desc  start end score status  date  interpro_id interpro_desc go_terms  pathway_terms
   #ACI1_HiC_scaffold_1000_000001.1 ba3d68d82a5b17e086aee506056d36bd  412 FunFam  G3DSA:3.30.160.60:FF:000135 Zinc finger protein 358 270 295 1.7E-12 T 22-03-2025  - - - -
   #ACI1_HiC_scaffold_10_000001.1	1a7cc15bf91900869cb7f6b4b219f948	177	PANTHER	PTHR42693	ARYLSULFATASE FAMILY MEMBER	4	142	2.1E-12	T	22-03-2025	IPR050738	Sulfatase enzyme	GO:0004065(PANTHER)	MetaCyc:PWY-6546|MetaCyc:PWY-6558|MetaCyc:PWY-6567|MetaCyc:PWY-6568|MetaCyc:PWY-6821|MetaCyc:PWY-7831|MetaCyc:PWY-8045|MetaCyc:PWY-8358|MetaCyc:PWY-8381|Reactome:R-BTA-1663150|Reactome:R-BTA-6798695|Reactome:R-BTA-9840310|Reactome:R-CFA-2022857|Reactome:R-CFA-6798695|Reactome:R-HSA-1663150|Reactome:R-HSA-196071|Reactome:R-HSA-2022857|Reactome:R-HSA-2206290|Reactome:R-HSA-6798695|Reactome:R-HSA-9840310|Reactome:R-MMU-1663150|Reactome:R-MMU-196071|Reactome:R-MMU-2022857|Reactome:R-MMU-6798695|Reactome:R-MMU-9840310|Reactome:R-RNO-1663150|Reactome:R-RNO-196071|Reactome:R-RNO-2022857|Reactome:R-RNO-6798695|Reactome:R-RNO-9840310|Reactome:R-SPO-196071|Reactome:R-SPO-2022857|Reactome:R-SPO-6798695|Reactome:R-SPO-9840310
   #ACI1_HiC_scaffold_10_000002.1	06aa6d1bcba3aa8478ca0e4c2896ea97	772	PANTHER	PTHR22846	WD40 REPEAT PROTEIN	84	771	1.8E-231	T	22-03-2025	IPR045183	F-box-like/WD repeat-containing protein Ebi-like	GO:0000118(PANTHER)|GO:0003714(InterPro)|GO:0003714(PANTHER)|GO:0006357(PANTHER)	Reactome:R-DME-3214815|Reactome:R-DME-350054|Reactome:R-DME-400206|Reactome:R-DME-9029569|Reactome:R-DME-9707564|Reactome:R-HSA-1368082|Reactome:R-HSA-1368108|Reactome:R-HSA-1989781|Reactome:R-HSA-2122947|Reactome:R-HSA-2151201|Reactome:R-HSA-2426168|Reactome:R-HSA-2644606|Reactome:R-HSA-2894862|Reactome:R-HSA-3214815|Reactome:R-HSA-350054|Reactome:R-HSA-381340|Reactome:R-HSA-400206|Reactome:R-HSA-400253|Reactome:R-HSA-9022537|Reactome:R-HSA-9022692|Reactome:R-HSA-9029569|Reactome:R-HSA-9609690|Reactome:R-HSA-9707564|Reactome:R-HSA-9707616|Reactome:R-MMU-3214815|Reactome:R-MMU-350054|Reactome:R-MMU-400206|Reactome:R-MMU-9029569|Reactome:R-MMU-9707564|Reactome:R-SCE-3214815|Reactome:R-SPO-3214841|Reactome:R-SPO-3214858|Reactome:R-SPO-8951664|Reactome:R-SPO-9772755
   my ($t_id, $protein_md5, $protein_length, $analysis, $signature_id, $signature_desc, $start, $end, $score, $status, $date, $interpro_id, $interpro_desc, $go_terms, $pathway_terms) = split "\t" , $line;
   next unless defined $signature_id and $signature_id ne '';
+  $analysis = $V6_TO_V5_ANALYSIS{$analysis} // $analysis;
+  $analysis =~ s/\s+/_/g;   # a name becomes a file name: no spaces
   keep_match($analysis, $t_id, $signature_id, $signature_desc, $score);
 
   if (defined $interpro_id and $interpro_id ne '-' and $interpro_id ne '') {
