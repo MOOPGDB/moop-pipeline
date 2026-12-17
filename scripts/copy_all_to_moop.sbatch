@@ -9,24 +9,17 @@
 REPO=${SLURM_SUBMIT_DIR:?submit with sbatch from the working folder}
 SCRIPTS="$REPO/scripts"
 
-## Copy every *active* organism/assembly/geneset (same detection as run_all_v2.sh):
-## GENOMES/<organism>/<assembly>/<geneset>/metadata.yaml exists and contains "active: true".
+## Copy every *active* organism/assembly/geneset: the list comes from list_active_genesets.sh, the one
+## definition of "active" (run_all_v2.sh and check_status.sh use it too).
 ## From $SCRIPTS, not $(dirname "${BASH_SOURCE[0]}"): SLURM runs a COPY of this file from
 ## its spool directory, so that dirname is the spool, paths.sh is not there, and every
 ## sbatch of this script failed at this line.
 source "$SCRIPTS/paths.sh" || { echo "ERROR: cannot read $SCRIPTS/paths.sh" >&2; exit 1; }
-GENESETS_FILE="$REPO/active_genesets.tsv"
-
-> "$GENESETS_FILE"
-for META in "$GENOMES"/*/*/*/metadata.yaml; do
-  [ -f "$META" ] || continue
-  grep -qiE '^active:[[:space:]]*true[[:space:]]*$' "$META" || continue
-  GENESET_DIR=$(dirname "$META")
-  GENE_SET=$(basename "$GENESET_DIR")
-  ASSEMBLY=$(basename "$(dirname "$GENESET_DIR")")
-  THIS_ORG=$(basename "$(dirname "$(dirname "$GENESET_DIR")")")
-  printf '%s\t%s\t%s\n' "$THIS_ORG" "$ASSEMBLY" "$GENE_SET" >> "$GENESETS_FILE"
-done
+## A private list for this job (not $REPO/active_genesets.tsv: a shared fixed path can be rewritten
+## under a running job by another run; that file is no longer kept).
+GENESETS_FILE=$(mktemp "${TMPDIR:-/tmp}/copy_all_genesets.XXXXXX") || exit 1
+trap 'rm -f "$GENESETS_FILE"' EXIT
+bash "$SCRIPTS/list_active_genesets.sh" > "$GENESETS_FILE" || exit 1
 
 while IFS=$'\t' read -r THIS_ORG ASSEMBLY GENE_SET <&3; do
   echo "--- $THIS_ORG [$ASSEMBLY/$GENE_SET]"

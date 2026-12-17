@@ -8,7 +8,7 @@
 ## column in place.
 ##
 ## Usage:
-##   (run from build_and_load_db/v2, or set REPO to it)
+##   (run from the pipeline working folder -- pipeline.conf, data/ -- or set REPO to it)
 ##   scripts/patch_genome_names.pl            # dry run: before/after table, writes nothing
 ##   scripts/patch_genome_names.pl --apply    # write the changes
 ##   scripts/patch_genome_names.pl [--apply] Organism_one Organism_two ...   # just these organisms
@@ -50,7 +50,7 @@ sub main {
     my $REPO    = $ENV{REPO} // '.';
     my $DATA    = "$REPO/data";
     -d $GENOMES or die "No GENOMES dir $GENOMES\n";
-    -d $DATA    or die "No data dir $DATA: run from build_and_load_db/v2 or set REPO\n";
+    -d $DATA    or die "No data dir $DATA: run from the pipeline working folder (pipeline.conf, data/) or set REPO\n";
 
     my @orgs = @only ? @only
              : sort map { basename(dirname($_)) } glob("$DATA/*/organism.sqlite");

@@ -7,14 +7,14 @@
 #   bash scripts/remake_readable_gene_names.sh <organism> ...   # only these organisms
 #
 # Gene sets that take names from no other gene set go first, so a gene set whose names were inferred
-# from a partner reads the partner's new file. Run from build_and_load_db/v2 (data/ is ./data).
+# from a partner reads the partner's new file. Run from the pipeline working folder (pipeline.conf; data/ is ./data).
 set -uo pipefail
 SCRIPTS=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(cd "$SCRIPTS/.." && pwd)
 # shellcheck disable=SC1091
 source "$SCRIPTS/paths.sh"
 DATA=${DATA:-$PWD/data}
-[ -d "$DATA" ] || { echo "ERROR: no data folder $DATA (run from build_and_load_db/v2)" >&2; exit 1; }
+[ -d "$DATA" ] || { echo "ERROR: no data folder $DATA (run from the pipeline working folder)" >&2; exit 1; }
 
 ONLY=" $* "
 first=() later=()
