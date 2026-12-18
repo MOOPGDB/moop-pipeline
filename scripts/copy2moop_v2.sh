@@ -552,11 +552,7 @@ copy_clades() {
     clade=$(basename "$(dirname "$f")")
     FAILED=0; XFER=0
     fmt=$(sqlite3 -readonly "$f" "SELECT value FROM meta WHERE key = 'format'" 2>/dev/null)
-    ## clade_homologs/2 (pair evidence) goes only once the site reads it: CLADE_FORMAT2_OK=1 copy2moop_v2.sh ...
-    if [ "$fmt" = "clade_homologs/2" ] && [ "${CLADE_FORMAT2_OK:-0}" != 1 ]; then
-      log "FAIL  clade $clade — clade_homologs/2 file; not sent until the site reads it (set CLADE_FORMAT2_OK=1)"
-      CLADE_FAILED=$(( CLADE_FAILED + 1 )); continue
-    fi
+    ## the site reads clade_homologs/1 and /2 (/2 = pair evidence, live since 2026-11-12); anything else is refused
     if { [ "$fmt" != "clade_homologs/1" ] && [ "$fmt" != "clade_homologs/2" ]; } || \
        [ "$(sqlite3 -readonly "$f" 'PRAGMA quick_check' 2>/dev/null)" != ok ]; then
       log "FAIL  clade $clade — $f is not a valid clade_homologs/1 or /2 file; not sent"
