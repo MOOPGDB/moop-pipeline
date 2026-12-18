@@ -98,6 +98,9 @@ logerr() { echo "$(date '+%Y-%m-%d %H:%M:%S')  $*" | tee -a "$LOGFILE" >&2; }
 
 REMOTE=${MOOP_REMOTE:?set MOOP_REMOTE (ssh host of the MOOP site) in pipeline.conf}
 REMOTE_ROOT=${MOOP_REMOTE_ROOT:?set MOOP_REMOTE_ROOT (the site organisms folder) in pipeline.conf}
+## Web's permission fixer (MOOPGDB/moop scripts/fix_organism_permissions.sh): the one place the
+## site's permission rule lives. Default: <site>/scripts/ next to <site>/organisms/.
+PERMS_SCRIPT=${MOOP_PERMS_SCRIPT:-${REMOTE_ROOT%/organisms}/scripts/fix_organism_permissions.sh}
 
 ## EVERY connection here goes to one host, and the whole SLURM array hits it at once.
 ## sshd's default MaxStartups is 10:30:100 -- it starts randomly REFUSING connections
@@ -512,7 +515,24 @@ copy_one_geneset() {
   else
     log "OK    $THIS_ORG  [$ASSEMBLY/$GENE_SET] — $XFER file(s) copied"
   fi
+  fix_permissions "$THIS_ORG"
   return 0
+}
+
+## Give the organism's files on the site the permissions the web server needs (rule: web's
+## fix_organism_permissions.sh; from web, moop-notes to_compute/COPY2MOOP_PERMISSIONS_FROM_WEB_2026-12-18.md).
+## rsync -a keeps the cluster's modes and group; the site needs group apache etc. Runs every time,
+## also when nothing was copied, so files left wrong by an earlier copy get fixed too.
+## Under --dry-run: --check, which reports and changes nothing. A problem is logged, never fatal:
+## the data is there, only access is in question.
+fix_permissions() {
+  local org="$1" mode="" out
+  $DRY_RUN && mode="--check"
+  if out=$("${SSH[@]}" "$REMOTE" "'$PERMS_SCRIPT' $mode '$org'" 2>&1); then
+    log "PERMS $org  -- ${out:-OK}"
+  else
+    log "PERMS $org  -- fix_organism_permissions.sh reported a problem: ${out:-no output (ssh failed?)}"
+  fi
 }
 
 ## Clade homolog files (docs/CLADE_HOMOLOGS_FORMAT.md): data/.clades/<clade>/homologs.sqlite ->
