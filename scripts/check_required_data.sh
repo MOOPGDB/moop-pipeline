@@ -108,12 +108,14 @@ while IFS=$'\t' read -r ORG ASM GS; do
 
     # Optional inputs: missing ones are logged/printed by process_one_geneset.sh
     # but do not stop the run (no set -e, and each has its own skip path).
-    [ -s "$ANALYSIS_DIR/eggnog_mapper/eggnog_mapper_results.tsv" ] \
-      || soft_missing+=("eggnog_mapper/eggnog_mapper_results.tsv")
-    [ -s "$ANALYSIS_DIR/signalp6/signalp6_results.tsv" ] \
-      || soft_missing+=("signalp6/signalp6_results.tsv (skipped cleanly if absent)")
-    [ -s "$ANALYSIS_DIR/deeptmhmm/deeptmhmm_results.gff3" ] \
-      || soft_missing+=("deeptmhmm/deeptmhmm_results.gff3 (skipped cleanly if absent)")
+    # The build reads each as the plain file or its .gz (result_file in process_one_geneset.sh)
+    have_result() { [ -s "$1" ] || [ -s "$1.gz" ]; }
+    have_result "$ANALYSIS_DIR/eggnog_mapper/eggnog_mapper_results.tsv" \
+      || soft_missing+=("eggnog_mapper/eggnog_mapper_results.tsv(.gz)")
+    have_result "$ANALYSIS_DIR/signalp6/signalp6_results.tsv" \
+      || soft_missing+=("signalp6/signalp6_results.tsv(.gz) (skipped cleanly if absent)")
+    have_result "$ANALYSIS_DIR/deeptmhmm/deeptmhmm_results.gff3" \
+      || soft_missing+=("deeptmhmm/deeptmhmm_results.gff3(.gz) (skipped cleanly if absent)")
   fi
 
   # Every row is STATUS<TAB>ORG<TAB>ASSEMBLY<TAB>GENESET<TAB>KIND<TAB>DETAIL so a
